@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Éval EPS">
+<meta name="theme-color" content="#1d2329">
+<title>Éval EPS</title>
+<style>
+:root{
+  --bg:#f5f4ef; --card:#fff; --ink:#1d2329; --muted:#6b7480; --line:#e2e0d8;
+  --accent:#1f5f8b; --accent-soft:#e3eef6;
+  --d0:#d9534f; --d0s:#fbe7e6;
+  --d1:#e8912d; --d1s:#fdf0df;
+  --d2:#5cab5c; --d2s:#e5f3e5;
+  --d3:#2f7d4f; --d3s:#d7ecdf;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+header{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0 12px 0 0;font-weight:700;letter-spacing:.2px}
+header h1 span{opacity:.6;font-weight:400}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+.syncpill{margin-left:auto;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
+.syncpill.ok{background:#2f7d4f}.syncpill.warn{background:#a8681a}
+nav button{color:#fff;padding:8px 14px;border-radius:999px;opacity:.75;font-weight:600}
+nav button.on{background:#fff;color:var(--ink);opacity:1}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 80px}
+h2{font-size:22px;margin:4px 0 14px}
+h3{font-size:17px;margin:0 0 8px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.grow{flex:1}
+.btn{padding:10px 16px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;min-height:44px}
+.btn.sec{background:var(--accent-soft);color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.danger{background:#fbe7e6;color:#a8322f}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:14px}
+.icon{width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;font-size:18px}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=email],input[type=password],input[type=date],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:44px}
+textarea{min-height:86px;resize:vertical;line-height:1.35}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:760px){.grid2,.grid4{grid-template-columns:1fr}}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;background:#f0efe9;font-size:12px;font-weight:700;color:#4b535c;margin-right:6px}
+.empty{text-align:center;padding:34px 16px;color:var(--muted)}
+/* grille editor */
+.ligne{border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px;background:#fcfcfa}
+.ligne .head{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.ligne .num{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.weight{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.weight input{width:70px;text-align:center;min-height:36px;padding:4px}
+.weight .share{font-weight:700;color:var(--accent);min-width:70px;text-align:right}
+.wbar{height:10px;border-radius:6px;background:#eceae3;overflow:hidden;display:flex;margin:8px 0 2px}
+.wbar div{height:100%}
+.deg-0{border-top:4px solid var(--d0)}.deg-1{border-top:4px solid var(--d1)}.deg-2{border-top:4px solid var(--d2)}.deg-3{border-top:4px solid var(--d3)}
+.desc label.f{display:flex;justify-content:space-between}
+.desc textarea{min-height:150px;font-size:14px}
+/* evaluation */
+.evalwrap{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+@media (max-width:820px){.evalwrap{grid-template-columns:1fr}}
+.elist{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;position:sticky;top:70px;max-height:calc(100vh - 90px);overflow-y:auto}
+@media (max-width:820px){.elist{position:static;max-height:240px}}
+.elist button{display:flex;width:100%;align-items:center;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}
+.elist button.on{background:var(--accent-soft)}
+.elist .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#d7d5cd;flex:none}
+.dot.part{background:var(--d1)}.dot.full{background:var(--d2)}.dot.abs{background:#9aa1a9}
+.nbadge{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+.stu{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.stu .name{font-size:26px;font-weight:800;line-height:1.1}
+.bignote{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.bignote small{font-size:18px;color:var(--muted);font-weight:600}
+.crit{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-bottom:12px}
+.crit .ct{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}
+.crit .ct b{font-size:16px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:640px){.opts{grid-template-columns:1fr 1fr}}
+.opt{border:2px solid var(--line);border-radius:10px;padding:10px;text-align:left;background:#fff;min-height:96px;display:flex;flex-direction:column;gap:4px;transition:transform .06s}
+.opt:active{transform:scale(.98)}
+.opt .ol{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.3px}
+.opt .od{font-size:13px;color:#3d454e;line-height:1.3}
+.opt.o0 .ol{color:var(--d0)}.opt.o1 .ol{color:var(--d1)}.opt.o2 .ol{color:var(--d2)}.opt.o3 .ol{color:var(--d3)}
+.opt.o0.sel{border-color:var(--d0);background:var(--d0s)}
+.opt.o1.sel{border-color:var(--d1);background:var(--d1s)}
+.opt.o2.sel{border-color:var(--d2);background:var(--d2s)}
+.opt.o3.sel{border-color:var(--d3);background:var(--d3s)}
+.opt.sel{box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.compact .od{display:none}
+.compact .opt{min-height:52px;justify-content:center}
+/* table mode */
+.tblwrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);max-height:calc(100vh - 170px);min-height:320px;-webkit-overflow-scrolling:touch}
+table.t thead th{box-shadow:0 1px 0 var(--line)}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+table.t th,table.t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+table.t th{background:#f7f6f1;position:sticky;top:0;z-index:2;text-align:left;font-size:13px;white-space:normal;min-width:150px}
+table.t td:first-child,table.t th:first-child{position:sticky;left:0;background:#fff;z-index:3;font-weight:600;min-width:140px}
+table.t th:first-child{background:#f7f6f1;z-index:4}
+.mini{display:flex;gap:4px}
+.mini button{width:38px;height:38px;border-radius:8px;border:2px solid var(--line);font-weight:800;font-size:14px;background:#fff}
+.mini button.m0.sel{background:var(--d0);border-color:var(--d0);color:#fff}
+.mini button.m1.sel{background:var(--d1);border-color:var(--d1);color:#fff}
+.mini button.m2.sel{background:var(--d2);border-color:var(--d2);color:#fff}
+.mini button.m3.sel{background:var(--d3);border-color:var(--d3);color:#fff}
+.seg{display:inline-flex;background:#eceae3;border-radius:10px;padding:3px}
+.seg button{padding:7px 14px;border-radius:8px;font-weight:600;font-size:14px;color:var(--muted)}
+.mini button.nebtn{width:auto;padding:0 8px;font-size:12px;color:var(--muted)}
+.mini button.nebtn.sel{background:#6b7480;border-color:#6b7480;color:#fff}
+.statseg{flex-wrap:wrap}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.stats{display:flex;gap:18px;flex-wrap:wrap}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(20,24,28,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal .box{background:#fff;border-radius:16px;padding:20px;max-width:520px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.modal textarea{min-height:200px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;z-index:120;font-weight:600;font-size:14px}
+.warn{background:#fff6e0;border:1px solid #f1d48a;color:#6b5210;padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:14px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Éval EPS <span>· cycles 3 et 4</span></h1>
+  <nav id="nav"></nav>
+  <span id="syncPill" class="syncpill">📱 Sur cet appareil</span>
+</header>
+<main id="app"></main>
+<div id="modalRoot"></div>
+
+<script>window.EVAL_EPS_CONFIG={url:"https://vxkrlixtgdfdsdwgebgi.supabase.co",key:"sb_publishable_sKdhNcXzetD9nrJJhcLGqw_4LpdrdOs"};</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   Référentiel : programme EPS cycle 4 (BO 2015, modifié 2020)
+   ============================================================ */
+const PROG = {
+  domaines: [
+    { id:"D1", nom:"Les langages pour penser et communiquer",
+      cg:"Développer sa motricité et apprendre à s'exprimer avec son corps",
+      items:[
+        "Acquérir des techniques spécifiques pour améliorer son efficience",
+        "Communiquer des intentions et des émotions avec son corps devant un groupe",
+        "Verbaliser les émotions et sensations ressenties",
+        "Utiliser un vocabulaire adapté pour décrire la motricité d'autrui et la sienne"
+      ]},
+    { id:"D2", nom:"Les méthodes et outils pour apprendre",
+      cg:"S'approprier seul ou à plusieurs par la pratique, les méthodes et outils pour apprendre",
+      items:[
+        "Préparer-planifier-se représenter une action avant de la réaliser",
+        "Répéter un geste sportif ou artistique pour le stabiliser et le rendre plus efficace",
+        "Construire et mettre en œuvre des projets d'apprentissage individuel ou collectif",
+        "Utiliser des outils numériques pour analyser et évaluer ses actions et celles des autres"
+      ]},
+    { id:"D3", nom:"La formation de la personne et du citoyen",
+      cg:"Partager des règles, assumer des rôles et des responsabilités",
+      items:[
+        "Respecter, construire et faire respecter règles et règlements",
+        "Accepter la défaite et gagner avec modestie et simplicité",
+        "Prendre et assumer des responsabilités au sein d'un collectif pour réaliser un projet ou remplir un contrat",
+        "Agir avec et pour les autres, en prenant en compte les différences"
+      ]},
+    { id:"D4", nom:"Les systèmes naturels et les systèmes techniques",
+      cg:"Apprendre à entretenir sa santé par une activité physique régulière, raisonnée et raisonnable",
+      items:[
+        "Connaître les effets d'une pratique physique régulière sur son état de bien-être et de santé",
+        "Connaître et utiliser des indicateurs objectifs pour caractériser l'effort physique",
+        "Évaluer la quantité et qualité de son activité physique quotidienne dans et hors l'école",
+        "Adapter l'intensité de son engagement physique à ses possibilités pour ne pas se mettre en danger"
+      ]},
+    { id:"D5", nom:"Les représentations du monde et l'activité humaine",
+      cg:"S'approprier une culture physique sportive et artistique pour construire progressivement un regard lucide sur le monde contemporain",
+      items:[
+        "S'approprier, exploiter et savoir expliquer les principes d'efficacité d'un geste technique",
+        "Acquérir les bases d'une attitude réflexive et critique vis-à-vis du spectacle sportif",
+        "Découvrir l'impact des nouvelles technologies appliquées à la pratique physique et sportive",
+        "Connaître des éléments essentiels de l'histoire des pratiques corporelles éclairant les activités physiques contemporaines"
+      ]}
+  ],
+  cas: [
+    { id:"CA1", nom:"Produire une performance optimale, mesurable à une échéance donnée",
+      apsa:["Demi-fond","Course de vitesse","Course de haies","Relais-vitesse","Saut en longueur","Saut en hauteur","Triple saut","Lancer de javelot","Lancer de poids","Natation de vitesse","Natation longue","Pentabond"],
+      afc:[
+        "Gérer son effort, faire des choix pour réaliser la meilleure performance dans au moins deux familles athlétiques et/ou au moins de deux styles de nages",
+        "S'engager dans un programme de préparation individuel ou collectif",
+        "Planifier et réaliser une épreuve combinée",
+        "S'échauffer avant un effort",
+        "Aider ses camarades et assumer différents rôles sociaux (juge d'appel et de déroulement, chronométreur, juge de mesure, organisateur, collecteur des résultats…)"
+      ]},
+    { id:"CA2", nom:"Adapter ses déplacements à des environnements variés",
+      apsa:["Course d'orientation","Escalade","Sauvetage aquatique","VTT","Canoë-kayak","Randonnée"],
+      afc:[
+        "Réussir un déplacement planifié dans un milieu naturel aménagé ou artificiellement recréé plus ou moins connu",
+        "Gérer ses ressources pour réaliser en totalité un parcours sécurisé",
+        "Assurer la sécurité de son camarade",
+        "Respecter et faire respecter les règles de sécurité"
+      ]},
+    { id:"CA3", nom:"S'exprimer devant les autres par une prestation artistique et/ou acrobatique",
+      apsa:["Acrosport","Gymnastique au sol","Gymnastique aux agrès","Danse","Arts du cirque","Step"],
+      afc:[
+        "Mobiliser les capacités expressives du corps pour imaginer composer et interpréter une séquence artistique ou acrobatique",
+        "Participer activement, au sein d'un groupe, à l'élaboration et à la formalisation d'un projet artistique",
+        "Apprécier des prestations en utilisant différents supports d'observation et d'analyse"
+      ]},
+    { id:"CA4", nom:"Conduire et maîtriser un affrontement collectif ou interindividuel",
+      apsa:["Badminton","Tennis de table","Handball","Basket-ball","Volley-ball","Football","Rugby","Ultimate","Lutte","Judo","Boxe française","Savate"],
+      afc:[
+        "Réaliser des actions décisives en situation favorable afin de faire basculer le rapport de force en sa faveur ou en faveur de son équipe",
+        "Adapter son engagement moteur en fonction de son état physique et du rapport de force",
+        "Être solidaire de ses partenaires et respectueux de son (ses) adversaire(s) et de l'arbitre",
+        "Observer et co-arbitrer",
+        "Accepter le résultat de la rencontre et savoir l'analyser avec objectivité"
+      ]}
+  ]
+};
+
+/* ---------- Nouveaux programmes (BO n°22 du 28 mai 2026) ---------- */
+/* Collège : 4 champs d'apprentissage, 3 attendus de fin de collège chacun,
+   déclinés en objectifs d'apprentissage (publiés pour la 6e). */
+const CA_COLLEGE_2026 = [
+  { id:"CA1", nom:"Produire une performance optimale mesurable",
+    apsa:["Course de vitesse","Demi-fond","Course de haies","Relais","Saut en longueur","Triple saut","Multibonds","Saut en hauteur","Lancer de vortex","Lancer de javelot","Lancer de disque","Lancer de poids","Épreuves combinées","Natation de vitesse","Natation longue"],
+    afc:[
+      { t:"Acquérir des habiletés techniques efficientes pour produire une performance", obj:[
+        "Construire des appuis efficaces pour se déplacer de façon adaptée et être plus performant",
+        "Construire des alignements corporels pour créer et transmettre des forces",
+        "Coordonner ses actions pour assurer la continuité du déplacement"]},
+      { t:"Se préparer, répéter et réguler un effort pour produire une performance", obj:[
+        "Comprendre et appliquer les différents principes et phases d'un échauffement",
+        "Adapter son engagement au type d'effort demandé",
+        "Identifier, associer et mémoriser des sensations liées à des actions ou à des types d'effort"]},
+      { t:"S'approprier une culture sportive ouverte sur les sciences", obj:[
+        "Connaitre et appliquer les règles relatives à la pratique, l'hygiène et la sécurité",
+        "Recueillir et utiliser des informations pour comprendre et améliorer ses performances ou celles de ses camarades",
+        "Connaitre ses performances"]}
+    ]},
+  { id:"CA2", nom:"S'engager en sécurité et adapter son déplacement aux caractéristiques d'un environnement inhabituel",
+    apsa:["Canoë-kayak","Course d'orientation","Escalade","Randonnée","Sauvetage aquatique","Savoir nager","Ski","Trail","Voile","VTT"],
+    afc:[
+      { t:"Acquérir des techniques de progression adaptées pour s'engager dans un environnement inhabituel", obj:[
+        "Construire des techniques simples de déplacement et appréhender de nouvelles sensations pour progresser dans un contexte de pratique facilitant",
+        "Dans un contexte de pratique facilitant, reconnaitre et sélectionner les caractéristiques principales de l'environnement favorisant le déplacement",
+        "Reconnaitre et réguler ses émotions en contexte de pratique sécurisé pour s'engager dans l'activité"]},
+      { t:"Conduire et réguler un itinéraire pour exploiter ses ressources et les opportunités offertes par l'environnement", obj:[
+        "Pour réaliser un itinéraire, prévoir et effectuer un déplacement en fonction du contexte de pratique et de ses ressources",
+        "Ajuster son déplacement pour respecter les conditions de sécurité et assurer son retour"]},
+      { t:"S'approprier une culture sportive ouverte sur une approche écoresponsable", obj:[
+        "Acquérir des connaissances, des attitudes et des techniques pour évoluer collectivement en sécurité",
+        "Agir de manière à limiter l'empreinte de son déplacement sur l'environnement"]}
+    ]},
+  { id:"CA3", nom:"Composer et réaliser une prestation corporelle destinée à être jugée ou appréciée",
+    apsa:["Acrosport","Arts du cirque","Danse","Gymnastique artistique","Gymnastique rythmique"],
+    afc:[
+      { t:"Acquérir une motricité expressive et une motricité acrobatique pour produire un effet sur un public ou un juge", obj:[
+        "Stabiliser des actions et postures simples pour construire des formes corporelles inhabituelles et variées",
+        "Oser (physiquement et émotionnellement) expérimenter des formes corporelles expressives et acrobatiques dans un contexte sécurisé et sécurisant",
+        "Identifier et reconnaitre des sensations associées à des postures ou des états de corps particuliers pour enrichir sa motricité"]},
+      { t:"Imaginer et présenter une composition artistique et une composition acrobatique pour exprimer, communiquer et produire un effet", obj:[
+        "Produire et reproduire, individuellement ou collectivement, une composition artistique et acrobatique structurée utilisant des procédés de composition simples",
+        "Mémoriser une succession de formes corporelles simples dans l'espace et la reproduire, individuellement ou avec ses partenaires",
+        "Choisir et présenter, parmi un code commun ou des mouvements explorés collectivement, des formes corporelles simples en adéquation avec ses ressources pour une pratique sécurisée",
+        "Coopérer avec ses pairs en leur proposant une aide"]},
+      { t:"S'approprier une culture sportive ouverte sur le monde des arts", obj:[
+        "Observer les prestations en s'appuyant sur des indicateurs simples et ciblés en étant attentif et respectueux pour en rendre compte",
+        "Découvrir des courants artistiques et des performances gymniques acrobatiques pour développer sa culture"]}
+    ]},
+  { id:"CA4", nom:"Conduire et maitriser une confrontation collective ou interindividuelle pour coopérer et rechercher la victoire",
+    apsa:["Badminton","Basket-ball","Football","Futsal","Handball","Judo","Lutte","Rugby","Savate boxe française","Tennis de table","Ultimate","Volley-ball"],
+    afc:[
+      { t:"Acquérir des habiletés technicotactiques pour prendre l'avantage dans le rapport de force", obj:[
+        "Lire et s'adapter à une trajectoire et à un déplacement de l'adversaire sous faible pression temporelle",
+        "Se placer et se déplacer pour être en position favorable pour agir",
+        "Réaliser des actions et les enchainer pour concrétiser des intentions tactiques"]},
+      { t:"Concevoir et mettre en œuvre des projets tactiques pour prendre l'avantage dans un rapport de force", obj:[
+        "Identifier et exploiter un point fort",
+        "Identifier et exploiter les déséquilibres adverses pour rechercher une action décisive"]},
+      { t:"S'approprier une culture sportive ouverte sur une citoyenneté en actes", obj:[
+        "Connaitre, respecter et faire respecter les règles",
+        "Coopérer au sein d'un collectif"]}
+    ]}
+];
+const DA_CM_2026 = [
+  { id:"DA1", nom:"Se déplacer pour agir dans l'espace et sur une durée",
+    apsa:["Activités athlétiques aménagées","Parcours d'orientation"],
+    afc:[
+      { t:"Se déplacer le plus vite ou le plus longtemps possible", obj:["Courir vite du départ jusqu'à l'arrivée","Se relayer avec de la vitesse","Courir et franchir sans ralentir des obstacles horizontaux et verticaux","Courir longtemps à l'aide de repères externes"]},
+      { t:"Se déplacer pour sauter le plus haut ou le plus loin possible", obj:["Construire une course d'élan réduite et une impulsion sur le pied d'appel pour sauter loin ou haut"]},
+      { t:"Se déplacer pour lancer le plus loin possible", obj:["Construire une course d'élan réduite pour lancer loin différents objets"]},
+      { t:"Se déplacer pour s'orienter dans l'espace", obj:["S'orienter dans un espace partiellement connu à l'aide de repères simples et variés"]},
+      { t:"Recueillir et apprécier des résultats", obj:["Mesurer avec précision une action motrice sans porter de jugement de valeur"]}
+    ]},
+  { id:"DA2", nom:"Construire des équilibres pour s'adapter à des environnements inhabituels",
+    apsa:["Activités gymniques","Activités de roule et glisse","Activité aquatique","Parcours d'escalade","Randonnée pédestre"],
+    afc:[
+      { t:"Construire des équilibres dans des environnements terrestres", obj:["Construire un nouvel équilibre avec le corps qui roule vers l'arrière","Conserver un équilibre de suspension en l'air en variant les positions du corps","Construire son équilibre avec le déplacement du corps en position renversée","Construire un nouvel équilibre avec le corps suspendu","Stabiliser son équilibre vertical en se déplaçant de manière coordonnée sur une paroi verticale"]},
+      { t:"Construire des équilibres avec un moyen de locomotion", obj:["Savoir circuler, glisser, avec un moyen de locomotion, seul et en groupe"]},
+      { t:"Construire des équilibres dans un environnement aquatique", obj:["Accepter le déséquilibre et se déplacer de différentes façons grâce à un nouvel équilibre horizontal"]},
+      { t:"Agir en toute sécurité", obj:["Agir en sécurité pour soi et pour les autres dans des situations simples"]}
+    ]},
+  { id:"DA3", nom:"S'exprimer avec son corps, pour éprouver et partager des émotions",
+    apsa:["Danses","Activités gymniques","Arts du cirque"],
+    afc:[
+      { t:"Développer une motricité à visée artistique", obj:["Enrichir ses actions à visée artistique","Coordonner ses actions dans l'espace scénique"]},
+      { t:"Créer des enchainements simples et mémorisés", obj:["Enrichir un enchainement artistique fluide et mémorisé"]},
+      { t:"Éprouver et exprimer des émotions", obj:["Se présenter en tant qu'artiste","Apprécier une prestation avec précision et donner des conseils"]}
+    ]},
+  { id:"DA4", nom:"Coopérer et s'opposer pour apprendre à jouer en respectant les règles et les autres",
+    apsa:["Jeux traditionnels","Jeux collectifs avec ou sans ballon","Jeux pré-sportifs collectifs","Jeux de combat","Jeux de raquette"],
+    afc:[
+      { t:"Développer des habiletés motrices dans des situations d'opposition individuelles et collectives", obj:["Coordonner plusieurs actions d'opposition","Orienter ses déplacements vers la cible"]},
+      { t:"Faire des choix pour marquer", obj:["Mener un projet d'action individuel ou collectif"]},
+      { t:"Respecter les règles du jeu, les partenaires et les adversaires", obj:["Faire respecter les règles du jeu","Coopérer dans l'organisation du jeu"]}
+    ]}
+];
+/* Objectifs généraux de l'EPS rattachés aux domaines du socle */
+const SOCLE_COLLEGE_2026 = {
+  D1:["Enrichir sa motricité et apprendre à s'exprimer avec son corps"],
+  D2:["S'approprier, par la pratique physique et sportive, des méthodes et outils pour favoriser les apprentissages liés à la motricité"],
+  D3:["Partager des règles, assumer des rôles et des responsabilités individuelles et collectives"],
+  D4:["Préserver et améliorer sa santé par une pratique physique régulière"],
+  D5:["S'approprier une culture physique, sportive et artistique"]
+};
+const SOCLE_CM_2026 = {
+  D1:["Développer sa motricité en apprenant à s'exprimer avec son corps"],
+  D2:["S'approprier des méthodes et des outils (de mesure, d'évaluation, de recueil de résultats) par la pratique d'activités physiques, sportives et artistiques variées"],
+  D3:["Partager des règles, assumer des rôles et des responsabilités pour favoriser la coopération et le respect des autres"],
+  D4:["Renforcer son « capital santé » en favorisant une activité physique quotidienne et développer un mode de vie sain et équilibré"],
+  D5:["Découvrir une culture physique, sportive et artistique"]
+};
+const CV_C4_2020 = {
+  CA1:["Mobiliser, en les optimisant, ses ressources pour réaliser la meilleure performance possible à une échéance donnée",
+       "Se préparer à l'effort et s'entraîner pour progresser et se dépasser",
+       "Utiliser des repères extérieurs et des indicateurs physiques pour contrôler son déplacement et l'allure de son effort",
+       "Maîtriser les rôles d'observateur, de juge et d'organisateur",
+       "Prendre en compte des mesures relatives à ses performances ou à celles des autres pour ajuster un programme de préparation"],
+  CA2:["Choisir et conduire un déplacement adapté aux différents milieux (terrestre, aquatique ou aérien)",
+       "Prévoir et gérer son déplacement et le retour au point de départ",
+       "Respecter et faire respecter les règles de sécurité et l'environnement",
+       "Analyser les choix a posteriori, les justifier",
+       "Assurer, aider l'autre pour réussir ensemble",
+       "Évaluer les risques et apprendre à renoncer"],
+  CA3:["Élaborer et réaliser, seul ou à plusieurs, un projet artistique et/ou acrobatique pour provoquer une émotion du public",
+       "Utiliser des procédés simples de composition, et d'interprétation",
+       "S'engager : maîtriser les risques, dominer ses appréhensions",
+       "Construire un regard critique sur ses prestations et celles des autres, en utilisant le numérique"],
+  CA4:["Rechercher le gain de la rencontre par la mise en œuvre d'un projet prenant en compte les caractéristiques du rapport de force",
+       "Utiliser au mieux ses ressources physiques et de motricité pour gagner en efficacité dans une situation d'opposition donnée et répondre aux contraintes de l'affrontement",
+       "S'adapter rapidement au changement de statut défenseur / attaquant",
+       "Co-arbitrer une séquence de match (de combat)",
+       "Anticiper la prise et le traitement d'information pour enchaîner des actions",
+       "Se mettre au service de l'autre pour lui permettre de progresser"]
+};
+const SOCLE_C4_2015 = Object.fromEntries(PROG.domaines.map(d=>[d.id,[d.cg, ...d.items]]));
+
+const REFS = {
+  c4new:{ nom:"Cycle 4 — anticipation : champs et attendus de fin de collège (BO 28 mai 2026, non en vigueur au cycle 4)", court:"Cycle 4 · anticipation",
+          caLabel:"Champ d'apprentissage", afcLabel:"Attendu de fin de collège", socleLabel:"Objectif général de l'EPS",
+          cas: CA_COLLEGE_2026.map(c=>({...c, afc:c.afc.map(a=>({t:a.t, obj:[]}))})), socle:SOCLE_COLLEGE_2026,
+          note:"Pour préparer la suite : champs et attendus de fin de collège tirés du programme publié au BO du 28 mai 2026 (cycle 3). Le nouveau programme de cycle 4 n'est qu'un projet : en 5e, 4e et 3e, c'est le BO n°31 du 30 juillet 2020 qui s'applique." },
+  c4old:{ nom:"Cycle 4 (5e-4e-3e) — BO n°31 du 30 juillet 2020 (en vigueur)", court:"Cycle 4 · BO 2020",
+          caLabel:"Champ d'apprentissage", afcLabel:"Attendu de fin de cycle", socleLabel:"Compétence travaillée",
+          objLabel:"Compétence visée pendant le cycle (facultatif)",
+          cas: PROG.cas.map(c=>({...c, afc:c.afc.map(t=>({t, obj:CV_C4_2020[c.id]}))})), socle:SOCLE_C4_2015 },
+  c3_6e:{ nom:"Cycle 3 — 6e (programme 2026)", court:"6e · 2026",
+          caLabel:"Champ d'apprentissage", afcLabel:"Attendu de fin de collège", socleLabel:"Objectif général de l'EPS",
+          cas: CA_COLLEGE_2026, socle:SOCLE_COLLEGE_2026,
+          note:"En vigueur en 6e à la rentrée 2027 (l'ancien programme reste applicable en 6e en 2026-2027)." },
+  c3cm: { nom:"Cycle 3 — CM1-CM2 (programme 2026)", court:"CM · 2026",
+          caLabel:"Domaine d'apprentissage", afcLabel:"Compétence visée", socleLabel:"Objectif de l'EPS",
+          cas: DA_CM_2026, socle:SOCLE_CM_2026,
+          note:"En vigueur au CM1 en 2026-2027, au CM2 en 2027-2028." }
+};
+const REF_ORDER = ["c4old","c4new","c3_6e","c3cm"];
+const refOf = g => REFS[g.ref] || REFS.c4old;
+const CYCLES = { c4old:"Cycle 4", c4new:"Cycle 4", c3_6e:"Cycle 3 · 6e", c3cm:"Cycle 3 · CM" };
+const CYCLE_ORDRE = ["Cycle 4","Cycle 3 · 6e","Cycle 3 · CM"];
+const cycleOf = g => CYCLES[g.ref] || "Cycle 4";
+/* intitulé d'une grille : APSA — niveau visé (sans répéter le cycle) */
+const nomGrille = g => { const n = (g.niveau||"").trim();
+  const inutile = !n || /^cycle/i.test(n) || cycleOf(g).toLowerCase().includes(n.toLowerCase());
+  return (g.apsa||"Sans titre") + (inutile ? "" : " — " + n); };
+
+const DEF_DEGRES = [
+  {label:"Maîtrise insuffisante", court:"MI",  pts:10},
+  {label:"Maîtrise fragile",      court:"MF",  pts:25},
+  {label:"Maîtrise satisfaisante",court:"MS",  pts:40},
+  {label:"Très bonne maîtrise",   court:"TBM", pts:50}
+];
+
+/* ============================================================
+   État + stockage local
+   ============================================================ */
+let KEY = "evalEps.v1";
+const SITE = window.EVAL_EPS_CONFIG || null;   /* défini uniquement dans la version site (Supabase) */
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const clone = o => JSON.parse(JSON.stringify(o));
+let storageOK = true;
+
+function seed(){
+  const lutte = {
+    id: uid(), ref:"c4old", apsa:"Lutte", ca:"CA4", niveau:"Cycle 4",
+    degres: clone(DEF_DEGRES),
+    lignes: [
+      { id:uid(), domaine:"D1", socle:"Acquérir des techniques spécifiques pour améliorer son efficience",
+        afc:"Réaliser des actions décisives en situation favorable afin de faire basculer le rapport de force en sa faveur ou en faveur de son équipe",
+        element:"Maîtriser les formes d'attaques et prendre l'initiative", poids:35,
+        desc:[
+          "L'élève se préserve en s'éloignant de l'adversaire, ou agit en force dans un seul sens sans peser et parvient peu à mettre en danger son adversaire.",
+          "L'élève prend des initiatives, se rapproche de son adversaire. Les formes d'attaques sont peu variées et souvent poussées : contrôles ceinture en priorité, contrôle le bras.",
+          "L'élève prend des initiatives par des décalages et contrôles variés. Il est systématiquement au contact de son adversaire. Les formes d'attaques sont visibles et variées : contrôle ceinture et bras, décalage souvent en poussée.",
+          "L'élève prend des initiatives par des décalages et contrôles variés et efficaces. Il est systématiquement au contact de son adversaire avec un tonus musculaire important. Les formes d'attaques sont plus variées : contrôle ceinture, bras, jambes, décalage en pousser et tirer."
+        ]},
+      { id:uid(), domaine:"D2", socle:"S'approprier seul ou à plusieurs par la pratique, les méthodes et outils pour apprendre",
+        afc:"Adapter son engagement moteur en fonction de son état physique et du rapport de force",
+        element:"Se préparer avant un effort : échauffement", poids:25,
+        desc:[
+          "L'élève reste passif ou perturbe le déroulement de l'échauffement, ne montrant aucune initiative ni participation active.",
+          "L'élève ne respecte pas toujours la progressivité de l'exercice (il part trop vite) et n'exploite pas l'ensemble des gammes proposées. Il reste dans un rôle de suiveur.",
+          "L'élève suit les consignes et participe activement, mais ne prend pas l'initiative de mener l'échauffement. Il reste engagé dans l'activité sans assumer la responsabilité de la diriger.",
+          "L'élève respecte la progressivité de l'exercice, en adaptant les gammes de manière variée et appropriée. Il prend le rôle de leader, guidant les autres avec confiance et assurant une bonne gestion de l'activité."
+        ]},
+      { id:uid(), domaine:"D3", socle:"Partager des règles, assumer des rôles et des responsabilités",
+        afc:"Accepter le résultat de la rencontre et savoir l'analyser avec objectivité",
+        element:"Maîtriser ses émotions", poids:15,
+        desc:[
+          "Inhibé ou au contraire ne se contrôle pas et réagit de manière affective pendant et après les oppositions. Ou ne s'engage pas dans l'assaut.",
+          "S'énerve, accepte l'issue de l'opposition, mais râle s'il perd ou frime s'il gagne.",
+          "Se contrôle et accepte l'issue des oppositions, quel que soit l'adversaire.",
+          "Fait preuve de fair-play à tout moment. Est capable de donner des conseils à son camarade et/ou d'avoir une autocritique de son opposition."
+        ]},
+      { id:uid(), domaine:"D3", socle:"Respecter, construire et faire respecter règles et règlements",
+        afc:"Observer et co-arbitrer",
+        element:"Arbitrer", poids:25,
+        desc:[
+          "N'arbitre et ne juge pas ou n'est que spectateur.",
+          "Arbitre l'engagement et les sorties en étant statique. L'élève juge approximativement les points.",
+          "L'arbitre est bien positionné, gère le protocole de l'opposition. L'élève juge, compte les points en faisant quelques erreurs.",
+          "L'arbitre est bien positionné, gère le protocole de l'opposition et propose judicieusement des avertissements. L'élève juge, compte les points sans faire de faute."
+        ]}
+    ]
+  };
+  lutte.demo = true;
+  const demo = { id:uid(), demo:true, nom:"Classe test (à supprimer)", etab:"Mon collège", annee:anneeCourante(), eleves:["Élève A","Élève B","Élève C","Élève D","Élève E"].map(n=>({id:uid(),nom:n})) };
+  return { v:1, grilles:[lutte], classes:[demo], evals:[] };
+}
+function load(){
+  try{ const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }
+  catch(e){ storageOK = false; return null; }
+}
+let saveT = null;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(()=>{
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; }
+    catch(e){ if(storageOK){ storageOK=false; render(); } }
+    if(typeof scheduleSync==="function") scheduleSync();
+  }, 150);
+}
+let S = load() || seed();
+if(!S.grilles) S = seed();
+
+/* garantit qu'aucune ligne ne garde un attendu d'un autre champ */
+function normalizeGrille(g){
+  const r = refOf(g);
+  if(!r.cas.some(c=>c.id===g.ca)) g.ca = r.cas[0].id;
+  const ca = caOf(g);
+  g.lignes.forEach(l=>{
+    const a = ca.afc.find(x=>x.t===l.afc);
+    if(!a){ l.afc = ca.afc[0].t; l.objectif = ""; }
+    else if(l.objectif && !a.obj.includes(l.objectif)) l.objectif = "";
+  });
+}
+
+/* ============================================================
+   Vue
+   ============================================================ */
+function anneeCourante(){ const d=new Date(), y=d.getFullYear(); return d.getMonth()>=7 ? `${y}-${y+1}` : `${y-1}-${y}`; }
+function anneesProposees(){
+  const y = +anneeCourante().slice(0,4);
+  const set = new Set([`${y-1}-${y}`, `${y}-${y+1}`, `${y+1}-${y+2}`, ...S.classes.map(c=>c.annee).filter(Boolean)]);
+  return [...set].sort().reverse();
+}
+const etabsConnus = () => [...new Set(S.classes.map(c=>c.etab).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr"));
+const etabLabel = c => c.etab || "Établissement non précisé";
+/* classes regroupées : [{annee, etabs:[{etab, classes:[]}]}] */
+function groupClasses(list){
+  const by = {};
+  list.forEach(c=>{ (by[c.annee] ||= {}); (by[c.annee][etabLabel(c)] ||= []).push(c); });
+  return Object.keys(by).sort().reverse().map(a=>({ annee:a,
+    etabs:Object.keys(by[a]).sort((x,y)=>x.localeCompare(y,"fr")).map(e=>({ etab:e, classes:by[a][e].sort((x,y)=>x.nom.localeCompare(y.nom,"fr",{numeric:true})) })) }));
+}
+function anneeChips(){
+  const annees = [...new Set(S.classes.map(c=>c.annee))].sort().reverse();
+  if(annees.length<2) return "";
+  return `<div class="seg" style="margin-bottom:14px;flex-wrap:wrap">${["tout",...annees].map(a=>`<button class="${V.annee===a?'on':''}" data-act="annee" data-k="${a}">${a==="tout"?"Toutes les années":a}</button>`).join("")}</div>`;
+}
+const filtreAnnee = c => V.annee==="tout" || c.annee===V.annee;
+
+const V = { annee: anneeCourante(), tab: S.evals.length ? "evaluer" : "grilles", gEdit:null, cEdit:null, evalId:null, stuId:null, mode:"eleve", compact:false };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n==null ? "–" : (Math.round(n*10)/10).toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const byId = (arr,id) => arr.find(x=>x.id===id);
+const caOf = g => { const r = refOf(g); return r.cas.find(c=>c.id===g.ca) || r.cas[0]; };
+const socleOpts = (g,dom) => refOf(g).socle[dom] || [];
+const domOf = id => PROG.domaines.find(d=>d.id===id) || PROG.domaines[0];
+
+function totalPoids(g){ return g.lignes.reduce((s,l)=>s+(+l.poids||0),0); }
+function maxPts(g){ return Math.max(...g.degres.map(d=>+d.pts||0)) || 1; }
+function share(g,l){ const t=totalPoids(g); return t ? (+l.poids||0)/t*100 : 0; }
+
+/* note d'un élève : moyenne pondérée des degrés atteints, ramenée sur 20.
+   Les éléments « non évaluables » (dispense partielle) sont retirés et les importances restantes recalculées. */
+function noteOf(g, notes, ne){
+  const lignes = g.lignes.filter(l=>!(ne && ne[l.id]));
+  if(!notes) return {note:null, done:0, total:lignes.length};
+  let s=0, sw=0, done=0;
+  const mx = maxPts(g);
+  for(const l of lignes){
+    const d = notes[l.id];
+    if(d==null || !g.degres[d]) continue;
+    const w = +l.poids||0;
+    s += w * (+g.degres[d].pts||0) / mx; sw += w; done++;
+  }
+  return { note: sw ? s/sw*20 : null, done, total:lignes.length };
+}
+
+/* ---------- statuts : présent, absent, dispensé, dispense partielle ---------- */
+const STATUTS = {
+  pres:{label:"Présent",            court:""},
+  abs: {label:"Absent",             court:"Abs."},
+  disp:{label:"Dispensé",           court:"Disp."},
+  part:{label:"Dispense partielle", court:"Disp. part."}
+};
+/* dispense déclarée dans la classe et couvrant la date de l'évaluation */
+function dispenseClasse(e, date){
+  return (e.dispenses||[]).find(d=>(!d.du || d.du<=date) && (!d.au || date<=d.au)) || null;
+}
+function statutOf(ev, e){
+  const st = ev.statuts?.[e.id];
+  if(st) return st;
+  const d = dispenseClasse(e, ev.date);
+  return d ? (d.type==="partielle" ? "part" : "disp") : "pres";
+}
+const neOf = (ev, e) => statutOf(ev,e)==="part" ? (ev.ne?.[e.id]||{}) : null;
+const exclu = st => st==="abs" || st==="disp";
+function noteEleve(ev, g, e){ return noteOf(g, ev.notes[e.id], neOf(ev,e)); }
+
+/* ---------- navigation ---------- */
+function renderNav(){
+  const tabs = [["evaluer","Évaluer"],["grilles","Grilles"],["classes","Classes"],["sauvegarde","Sauvegarde"]];
+  $("#nav").innerHTML = tabs.map(([k,l])=>`<button class="${V.tab===k?'on':''}" data-act="tab" data-k="${k}">${l}</button>`).join("");
+}
+function render(){
+  renderNav();
+  const warn = storageOK ? "" : `<div class="warn">⚠️ Le stockage de ce navigateur n'est pas disponible : tes données ne seront pas gardées après fermeture. Utilise l'onglet <b>Sauvegarde</b> pour les exporter.</div>`;
+  let html = "";
+  if(V.tab==="grilles") html = V.gEdit ? viewGrilleEdit() : viewGrilles();
+  else if(V.tab==="classes") html = V.cEdit ? viewClasseEdit() : viewClasses();
+  else if(V.tab==="sauvegarde") html = viewSauvegarde();
+  else html = V.evalId ? viewEval() : viewEvalHome();
+  const tw = document.querySelector(".tblwrap"), pos = tw ? [tw.scrollTop, tw.scrollLeft] : null;
+  $("#app").innerHTML = warn + html;
+  const tw2 = document.querySelector(".tblwrap");
+  if(tw2 && pos){ tw2.scrollTop = pos[0]; tw2.scrollLeft = pos[1]; }
+}
+
+/* ============================================================
+   GRILLES
+   ============================================================ */
+function viewGrilles(){
+  const carte = g=>{
+    const ca = caOf(g);
+    const bar = g.lignes.map((l,i)=>`<div style="width:${share(g,l)}%;background:hsl(${205+i*38} 45% ${48+(i%2)*10}%)" title="${esc(l.element)}"></div>`).join("");
+    return `<div class="card">
+      <div class="row spread">
+        <div><h3>${esc(nomGrille(g))} <span class="pill">${esc(cycleOf(g))}</span> <span class="tag">${esc(refOf(g).court)} · ${ca.id}</span></h3>
+        <div class="muted small">${esc(g.niveau||"")} · ${g.lignes.length} élément${g.lignes.length>1?"s":""} évalué${g.lignes.length>1?"s":""}</div></div>
+        <div class="row">
+          <button class="btn sm" data-act="gEdit" data-id="${g.id}">Modifier</button>
+          <button class="btn sm sec" data-act="gDup" data-id="${g.id}">Dupliquer</button>
+          <button class="btn sm danger" data-act="gDel" data-id="${g.id}">Supprimer</button>
+        </div>
+      </div>
+      <div class="wbar">${bar}</div>
+      <div class="legend">${g.lignes.map((l,i)=>`<span><i style="background:hsl(${205+i*38} 45% ${48+(i%2)*10}%)"></i>${esc(l.element||"—")} ${Math.round(share(g,l))} %</span>`).join("")}</div>
+    </div>`;
+  };
+  const cards = CYCLE_ORDRE.map(cy=>{
+    const gs = S.grilles.filter(g=>cycleOf(g)===cy).sort((a,b)=>nomGrille(a).localeCompare(nomGrille(b),"fr",{numeric:true}));
+    return gs.length ? `<h3 style="margin:22px 0 8px">${cy}</h3>${gs.map(carte).join("")}` : "";
+  }).join("");
+  return `<div class="row spread"><h2>Mes grilles d'évaluation</h2><button class="btn" data-act="gNew">+ Nouvelle grille</button></div>
+    ${cards || `<div class="card empty">Aucune grille pour l'instant.</div>`}`;
+}
+
+function optList(list, current){
+  const inList = list.includes(current);
+  return list.map(t=>`<option value="${esc(t)}" ${t===current?"selected":""}>${esc(t)}</option>`).join("")
+    + `<option value="__autre" ${!inList && current!=null?"selected":""}>Autre (saisie libre)…</option>`;
+}
+
+function viewGrilleEdit(){
+  const g = byId(S.grilles, V.gEdit); if(!g){ V.gEdit=null; return viewGrilles(); }
+  const r = refOf(g), ca = caOf(g);
+  const tot = totalPoids(g);
+  const degres = g.degres.map((d,i)=>`
+    <div class="deg-${i}" style="padding-top:6px">
+      <label class="f">Degré ${i+1}</label>
+      <input type="text" data-bind="g.degres.${i}.label" value="${esc(d.label)}">
+      <div class="row" style="margin-top:6px">
+        <input type="text" style="width:80px" data-bind="g.degres.${i}.court" value="${esc(d.court)}" placeholder="Abrév.">
+        <input type="number" style="width:90px" data-bind="g.degres.${i}.pts" value="${esc(d.pts)}" min="0" step="1"> <span class="muted small">pts</span>
+      </div>
+    </div>`).join("");
+
+  const lignes = g.lignes.map((l,i)=>{
+    const opts = socleOpts(g, l.domaine);
+    const socleAutre = !opts.includes(l.socle);
+    const afc = ca.afc.find(x=>x.t===l.afc) || ca.afc[0];
+    return `<div class="ligne" data-lid="${l.id}">
+      <div class="head">
+        <div class="num">${i+1}</div>
+        <input type="text" class="grow" style="font-weight:700" placeholder="Élément évalué (ex. : Arbitrer)" data-bind="l.${l.id}.element" value="${esc(l.element)}">
+        <button class="icon" title="Monter" data-act="lUp" data-id="${l.id}">↑</button>
+        <button class="icon" title="Descendre" data-act="lDown" data-id="${l.id}">↓</button>
+        <button class="icon" title="Supprimer" data-act="lDel" data-id="${l.id}" style="color:#a8322f">✕</button>
+      </div>
+      <div class="grid2">
+        <div>
+          <label class="f">${esc(r.afcLabel)} (${ca.id})</label>
+          <select data-bind="l.${l.id}.afcSel" data-rerender="1">${ca.afc.map((a,k)=>`<option value="${esc(a.t)}" ${a.t===l.afc?"selected":""}>A${k+1} — ${esc(a.t)}</option>`).join("")}</select>
+          ${afc.obj.length ? `<label class="f">${esc(r.objLabel||"Objectif d'apprentissage (facultatif)")}</label>
+          <select data-bind="l.${l.id}.objectif"><option value="">— Aucun en particulier —</option>${afc.obj.map(o=>`<option value="${esc(o)}" ${o===l.objectif?"selected":""}>${esc(o)}</option>`).join("")}</select>` : ""}
+          <label class="f">Importance dans la note</label>
+          <div class="weight">
+            <button class="icon" data-act="wMinus" data-id="${l.id}">−</button>
+            <input type="number" min="0" step="1" data-bind="l.${l.id}.poids" data-live="share" value="${esc(l.poids)}">
+            <button class="icon" data-act="wPlus" data-id="${l.id}">+</button>
+            <span class="grow"></span>
+            <span class="share" data-share="${l.id}">${Math.round(share(g,l))} %</span>
+          </div>
+        </div>
+        <div>
+          <label class="f">Domaine du socle</label>
+          <select data-bind="l.${l.id}.domaine" data-rerender="1">
+            ${PROG.domaines.map(d=>`<option value="${d.id}" ${d.id===l.domaine?"selected":""}>${d.id} — ${esc(d.nom)}</option>`).join("")}
+          </select>
+          <label class="f">${esc(r.socleLabel)}</label>
+          <select data-bind="l.${l.id}.socleSel" data-rerender="1">${opts.map(t=>`<option value="${esc(t)}" ${t===l.socle?"selected":""}>${esc(t)}</option>`).join("")}<option value="__autre" ${socleAutre?"selected":""}>Autre (saisie libre)…</option></select>
+          ${socleAutre ? `<input type="text" style="margin-top:6px" placeholder="Saisie libre" data-bind="l.${l.id}.socle" value="${esc(l.socle)}">` : ""}
+        </div>
+      </div>
+      <div class="grid4 desc" style="margin-top:6px">
+        ${g.degres.map((d,k)=>`<div class="deg-${k}" style="padding-top:4px"><label class="f"><span>${esc(d.label)}</span><span>${esc(d.pts)} pts</span></label>
+          <textarea data-bind="l.${l.id}.desc.${k}" placeholder="Ce que fait l'élève à ce degré…">${esc(l.desc[k]||"")}</textarea></div>`).join("")}
+      </div>
+    </div>`;
+  }).join("");
+
+  return `<div class="row spread" style="margin-bottom:10px">
+      <button class="btn ghost sm" data-act="gBack">← Mes grilles</button>
+      <span class="muted small">Enregistrement automatique</span>
+    </div>
+    <div class="card">
+      <label class="f">Programme de référence</label>
+      <select data-bind="g.ref" data-rerender="1">${REF_ORDER.map(k=>`<option value="${k}" ${k===g.ref?"selected":""}>${esc(REFS[k].nom)}</option>`).join("")}</select>
+      ${r.note ? `<p class="small muted" style="margin:6px 0 0">${esc(r.note)}</p>` : ""}
+      <div class="grid2" style="margin-top:4px">
+        <div>
+          <label class="f">${esc(r.caLabel)}</label>
+          <select data-bind="g.ca" data-rerender="1">${r.cas.map(c=>`<option value="${c.id}" ${c.id===g.ca?"selected":""}>${c.id} — ${esc(c.nom)}</option>`).join("")}</select>
+          <label class="f">APSA</label>
+          <input type="text" list="apsaList" data-bind="g.apsa" value="${esc(g.apsa)}" placeholder="Choisis ou tape une APSA">
+          <datalist id="apsaList">${ca.apsa.map(a=>`<option value="${esc(a)}">`).join("")}</datalist>
+        </div>
+        <div>
+          <label class="f">Niveau / classe visée</label>
+          <input type="text" data-bind="g.niveau" value="${esc(g.niveau)}" placeholder="ex. 5e, 3e">
+          <p class="small muted" style="margin:10px 0 0">Seuls les attendus du champ choisi sont proposés. Si tu changes de champ ou de programme, les attendus des éléments sont remis sur le premier attendu du nouveau champ : pense à les revérifier.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Degrés d'acquisition et barème</h3>
+      <p class="small muted" style="margin:0 0 6px">La note d'un élément = points du degré ÷ points du degré le plus haut. Avec 10/25/40/50 : un élève « satisfaisant » partout obtient 16/20.</p>
+      <div class="grid4">${degres}</div>
+    </div>
+    <div class="card">
+      <div class="row spread"><h3 style="margin:0">Éléments évalués</h3><span class="muted small">Total des importances : <b data-total>${tot}</b> (ramené automatiquement à 100 %)</span></div>
+      <div class="wbar" data-wbar>${wbarInner(g)}</div>
+      <div style="margin-top:14px">${lignes || `<div class="empty">Ajoute un premier élément évalué.</div>`}</div>
+      <button class="btn sec" data-act="lAdd">+ Ajouter un élément évalué</button>
+    </div>`;
+}
+function wbarInner(g){ return g.lignes.map((l,i)=>`<div style="width:${share(g,l)}%;background:hsl(${205+i*38} 45% ${48+(i%2)*10}%)"></div>`).join(""); }
+function refreshShares(g){
+  g.lignes.forEach(l=>{ const el=document.querySelector(`[data-share="${l.id}"]`); if(el) el.textContent = Math.round(share(g,l))+" %"; });
+  const t=document.querySelector("[data-total]"); if(t) t.textContent = totalPoids(g);
+  const w=document.querySelector("[data-wbar]"); if(w) w.innerHTML = wbarInner(g);
+}
+
+/* ============================================================
+   CLASSES
+   ============================================================ */
+function viewClasses(){
+  const groups = groupClasses(S.classes.filter(filtreAnnee));
+  const list = groups.map(gA=>`
+    <h3 style="margin:22px 0 8px">Année ${esc(gA.annee)}</h3>
+    ${gA.etabs.map(gE=>`<div class="card">
+      <div class="row spread" style="margin-bottom:6px"><b style="font-size:17px">🏫 ${esc(gE.etab)}</b><span class="muted small">${gE.classes.length} classe${gE.classes.length>1?"s":""}</span></div>
+      ${gE.classes.map(c=>`<div class="row spread" style="padding:10px 0;border-top:1px solid var(--line)">
+        <div><b>${esc(c.nom)}</b> <span class="muted small">· ${c.eleves.length} élève${c.eleves.length>1?"s":""}</span></div>
+        <div class="row"><button class="btn sm" data-act="cEdit" data-id="${c.id}">Modifier</button><button class="btn sm danger" data-act="cDel" data-id="${c.id}">Supprimer</button></div>
+      </div>`).join("")}
+    </div>`).join("")}`).join("");
+  return `<div class="row spread"><h2>Mes classes</h2></div>
+    <div class="card">
+      <h3>Nouvelle classe</h3>
+      <div class="grid2">
+        <div><label class="f">Établissement</label>
+          <input type="text" id="cEtab" list="etabList" placeholder="ex. Collège Jean Jaurès" value="${esc(V.lastEtab||etabsConnus()[0]||"")}">
+          <datalist id="etabList">${etabsConnus().map(e=>`<option value="${esc(e)}">`).join("")}</datalist></div>
+        <div><label class="f">Année scolaire</label>
+          <select id="cAnnee">${anneesProposees().map(a=>`<option value="${a}" ${a===(V.annee!=="tout"?V.annee:anneeCourante())?"selected":""}>${a}</option>`).join("")}</select></div>
+      </div>
+      <label class="f">Nom de la classe</label>
+      <input type="text" id="cNom" placeholder="ex. 3e B">
+      <label class="f">Élèves (un par ligne — tu peux coller une liste depuis Pronote)</label>
+      <textarea id="cEleves" style="min-height:140px" placeholder="DUPONT Léa&#10;MARTIN Hugo&#10;…"></textarea>
+      <div style="margin-top:10px"><button class="btn" data-act="cCreate">Créer la classe</button></div>
+    </div>
+    <div style="margin-top:20px">${anneeChips()}</div>
+    ${list || `<div class="card empty">Aucune classe pour cette année.</div>`}`;
+}
+function viewClasseEdit(){
+  const c = byId(S.classes, V.cEdit); if(!c){ V.cEdit=null; return viewClasses(); }
+  return `<div class="row" style="margin-bottom:10px"><button class="btn ghost sm" data-act="cBack">← Mes classes</button></div>
+    <div class="card">
+      <div class="grid2">
+        <div><label class="f">Établissement</label>
+          <input type="text" list="etabList" data-bind="c.etab" value="${esc(c.etab)}" placeholder="ex. Collège Jean Jaurès">
+          <datalist id="etabList">${etabsConnus().map(e=>`<option value="${esc(e)}">`).join("")}</datalist></div>
+        <div><label class="f">Année scolaire</label>
+          <select data-bind="c.annee">${anneesProposees().map(a=>`<option value="${a}" ${a===c.annee?"selected":""}>${a}</option>`).join("")}</select></div>
+      </div>
+      <label class="f">Nom de la classe</label>
+      <input type="text" data-bind="c.nom" value="${esc(c.nom)}">
+      <label class="f">Ajouter des élèves (un par ligne)</label>
+      <textarea id="cAdd" placeholder="NOM Prénom"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" data-act="cAddEleves">Ajouter</button><button class="btn sec" data-act="cSort">Trier A→Z</button></div>
+    </div>
+    <div class="card">
+      <h3>${c.eleves.length} élève${c.eleves.length>1?"s":""}</h3>
+      ${c.eleves.map(e=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="row">
+         <input type="text" class="grow" data-bind="e.${e.id}.nom" value="${esc(e.nom)}">
+         <button class="btn sm ghost" data-act="dispAdd" data-id="${e.id}">🩺 Dispense</button>
+         <button class="icon" data-act="eDel" data-id="${e.id}" style="color:#a8322f" title="Retirer">✕</button></div>
+         ${(e.dispenses||[]).map((d,i)=>`<div class="row small" style="margin:6px 0 0 4px;gap:8px"><span class="tag">${d.type==="partielle"?"Partielle":"Totale"}</span><span>${d.du?"du "+frDate(d.du):"depuis toujours"} ${d.au?"au "+frDate(d.au):"· sans date de fin"}</span><button class="btn sm danger" style="min-height:30px;padding:3px 10px" data-act="dispDel" data-id="${e.id}" data-i="${i}">Retirer</button></div>`).join("")}
+       </div>`).join("") || `<div class="empty">Aucun élève.</div>`}
+      <p class="small muted">🩺 Une dispense enregistrée ici s'applique automatiquement aux évaluations dont la date tombe dans la période. Tu peux toujours changer le statut d'un élève dans une évaluation.</p>
+    </div>`;
+}
+
+/* ============================================================
+   ÉVALUER
+   ============================================================ */
+function viewEvalHome(){
+  const today = new Date().toISOString().slice(0,10);
+  const canStart = S.grilles.length && S.classes.length;
+  const evCard = ev=>{
+    const g = byId(S.grilles, ev.grilleId), c = byId(S.classes, ev.classeId);
+    if(!g || !c) return `<div class="card row spread"><div><h3 style="margin:0">${esc(ev.titre)}</h3><div class="small muted">Grille ou classe supprimée</div></div><button class="btn sm danger" data-act="evDel" data-id="${ev.id}">Supprimer</button></div>`;
+    const st = classStats(ev,g,c);
+    return `<div class="card row spread">
+      <div><h3 style="margin:0">${esc(ev.titre)}</h3>
+        <div class="small muted">${esc(c.nom)} · ${esc(g.apsa)} · ${new Date(ev.date).toLocaleDateString("fr-FR")}</div>
+        <div class="small" style="margin-top:4px">${st.complets}/${st.presents} élèves évalués · moyenne ${fmt(st.moy)}</div></div>
+      <div class="row"><button class="btn sm" data-act="evOpen" data-id="${ev.id}">Ouvrir</button><button class="btn sm danger" data-act="evDel" data-id="${ev.id}">Supprimer</button></div>
+    </div>`;
+  };
+  const sorted = [...S.evals].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const orphelins = sorted.filter(ev=>!byId(S.classes,ev.classeId) || !byId(S.grilles,ev.grilleId));
+  const evals = groupClasses(S.classes.filter(filtreAnnee)).map(gA=>{
+    const blocs = gA.etabs.map(gE=>{
+      const ids = new Set(gE.classes.map(c=>c.id));
+      const evs = sorted.filter(ev=>ids.has(ev.classeId) && !orphelins.includes(ev));
+      return evs.length ? `<div style="margin:10px 0 4px" class="muted small"><b>🏫 ${esc(gE.etab)}</b></div>${evs.map(evCard).join("")}` : "";
+    }).join("");
+    return blocs ? `<h3 style="margin:22px 0 4px">Année ${esc(gA.annee)}</h3>${blocs}` : "";
+  }).join("") + (orphelins.length ? `<h3 style="margin:22px 0 8px">À ranger</h3>${orphelins.map(evCard).join("")}` : "");
+  return `<h2>Évaluer une classe</h2>
+    <div class="card">
+      ${canStart ? `<div class="grid2">
+        <div><label class="f">Classe</label><select id="evClasse">${groupClasses(S.classes.filter(filtreAnnee).length ? S.classes.filter(filtreAnnee) : S.classes).map(gA=>gA.etabs.map(gE=>`<optgroup label="${esc(gA.annee)} · ${esc(gE.etab)}">${gE.classes.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join("")}</optgroup>`).join("")).join("")}</select></div>
+        <div><label class="f">Grille</label><select id="evGrille">${CYCLE_ORDRE.map(cy=>{ const gs = S.grilles.filter(g=>cycleOf(g)===cy).sort((a,b)=>nomGrille(a).localeCompare(nomGrille(b),"fr",{numeric:true})); return gs.length ? `<optgroup label="${cy}">${gs.map(g=>`<option value="${g.id}">${esc(nomGrille(g))} · ${esc(cy)}${g.ref==="c4new"?" (anticipation)":""}</option>`).join("")}</optgroup>` : ""; }).join("")}</select></div>
+        <div><label class="f">Titre</label><input type="text" id="evTitre" placeholder="ex. Lutte — évaluation finale"></div>
+        <div><label class="f">Date</label><input type="text" id="evDate" value="${today}" placeholder="AAAA-MM-JJ"></div>
+      </div>
+      <div style="margin-top:12px"><button class="btn" data-act="evCreate">Commencer l'évaluation</button></div>`
+      : `<div class="empty">Crée d'abord au moins une grille et une classe.</div>`}
+    </div>
+    ${S.evals.length ? `<h2 style="margin-top:26px">Évaluations</h2>${anneeChips()}${evals || `<div class="card empty">Aucune évaluation pour cette année.</div>`}` : ""}`;
+}
+
+function classStats(ev,g,c){
+  let sum=0,n=0,complets=0,presents=0;
+  for(const e of c.eleves){
+    if(exclu(statutOf(ev,e))) continue;
+    const r = noteEleve(ev,g,e);
+    if(!r.total) continue;                       /* dispense partielle sur tous les éléments */
+    presents++;
+    if(r.done===r.total){ complets++; sum+=r.note; n++; }
+  }
+  return { moy: n? sum/n : null, complets, presents };
+}
+
+function viewEval(){
+  const ev = byId(S.evals, V.evalId);
+  const g = ev && byId(S.grilles, ev.grilleId), c = ev && byId(S.classes, ev.classeId);
+  if(!ev || !g || !c){ V.evalId=null; return viewEvalHome(); }
+  if(!V.stuId || !c.eleves.some(e=>e.id===V.stuId)) V.stuId = c.eleves[0]?.id;
+  const st = classStats(ev,g,c);
+  const top = `<div class="row spread" style="margin-bottom:12px">
+      <div class="row"><button class="btn ghost sm" data-act="evBack">←</button>
+        <div><h2 style="margin:0">${esc(ev.titre)}</h2><div class="small muted">${esc(c.nom)} · ${esc(etabLabel(c))} · ${esc(c.annee)} · ${esc(nomGrille(g))} · ${esc(cycleOf(g))}</div></div></div>
+      <div class="row">
+        <div class="stats"><div class="stat"><b>${fmt(st.moy)}</b><span>Moyenne</span></div><div class="stat"><b>${st.complets}/${st.presents}</b><span>Évalués</span></div></div>
+        <div class="seg"><button class="${V.mode==='eleve'?'on':''}" data-act="mode" data-k="eleve">Par élève</button><button class="${V.mode==='tableau'?'on':''}" data-act="mode" data-k="tableau">Tableau</button></div>
+        <button class="btn sm" data-act="exportPronote">Export Pronote</button>
+        <button class="btn sec sm" data-act="exportCSV">Export détaillé</button>
+      </div>
+    </div>`;
+  return top + (V.mode==="tableau" ? viewTableau(ev,g,c) : viewParEleve(ev,g,c));
+}
+
+function statutBtns(st){
+  return `<div class="seg statseg">${Object.entries(STATUTS).map(([k,v])=>`<button class="${st===k?'on':''}" data-act="statut" data-k="${k}">${v.label}</button>`).join("")}</div>`;
+}
+function viewParEleve(ev,g,c){
+  const list = c.eleves.map(e=>{
+    const st = statutOf(ev,e);
+    const r = noteEleve(ev,g,e);
+    const cls = exclu(st) ? "abs" : (r.done===0 ? "" : (r.done===r.total ? "full":"part"));
+    const badge = exclu(st) ? STATUTS[st].court : (r.done ? fmt(r.note) : (st==="part" ? "Disp. part." : ""));
+    return `<button class="${e.id===V.stuId?'on':''}" data-act="stu" data-id="${e.id}"><span class="dot ${cls}"></span><span class="nm">${esc(e.nom)}</span><span class="nbadge">${badge}</span></button>`;
+  }).join("");
+  const e = byId(c.eleves, V.stuId);
+  if(!e) return `<div class="card empty">Cette classe n'a pas d'élève.</div>`;
+  const st = statutOf(ev,e), off = exclu(st);
+  const ne = neOf(ev,e) || {};
+  const notes = ev.notes[e.id] || {};
+  const r = noteEleve(ev,g,e);
+  const idx = c.eleves.indexOf(e);
+  const dc = dispenseClasse(e, ev.date);
+  const info = dc && !ev.statuts?.[e.id]
+    ? `<div class="warn" style="margin-bottom:12px">🩺 Dispense ${dc.type==="partielle"?"partielle":"totale"} enregistrée dans la classe${dc.du||dc.au?` (${dc.du?"du "+frDate(dc.du):""}${dc.au?" au "+frDate(dc.au):""})`:""}. Tu peux changer le statut ci-dessous pour cette évaluation.</div>` : "";
+  const partInfo = st==="part" ? `<div class="warn" style="margin-bottom:12px">Dispense partielle : touche « Non évaluable » sur les éléments que l'élève ne peut pas réaliser. Ils sont retirés de la note et les importances des autres éléments sont recalculées.</div>` : "";
+  const crits = g.lignes.map(l=>{
+    const isNE = st==="part" && ne[l.id];
+    const dis = off || isNE;
+    return `<div class="crit" ${isNE?'style="background:#f3f2ee"':''}>
+      <div class="ct"><b>${esc(l.element||"Élément")}</b>
+        <span class="row" style="gap:6px">${st==="part"?`<button class="btn sm ${isNE?'':'ghost'}" data-act="ne" data-l="${l.id}">${isNE?"Non évaluable ✓":"Non évaluable"}</button>`:""}<span class="pill">${isNE?"NE":Math.round(share(g,l))+" %"}</span></span></div>
+      <div class="opts">${g.degres.map((d,k)=>`<button class="opt o${k} ${notes[l.id]===k&&!isNE?'sel':''}" data-act="pick" data-l="${l.id}" data-k="${k}" ${dis?"disabled style='opacity:.35'":""}>
+          <span class="ol">${esc(d.label)}</span><span class="od">${esc(l.desc[k]||"")}</span></button>`).join("")}</div>
+    </div>`;
+  }).join("");
+  const big = off ? STATUTS[st].label : (r.total ? fmt(r.note) : "NE");
+  return `<div class="evalwrap">
+    <div class="elist">${list}</div>
+    <div class="${V.compact?'compact':''}">
+      <div class="stu">
+        <div><div class="name">${esc(e.nom)}</div><div class="small muted">${idx+1} / ${c.eleves.length}${off?"":` · ${r.done}/${r.total} éléments renseignés`}</div></div>
+        <div class="bignote">${big}${!off && r.total?`<small> /20</small>`:""}${!off && r.done && r.done<r.total?`<div class="small muted" style="font-weight:600;font-size:12px;text-align:right">note provisoire</div>`:""}</div>
+      </div>
+      <div class="row" style="margin-bottom:12px">${statutBtns(st)}</div>
+      ${info}${partInfo}
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn ghost sm" data-act="prev" ${idx===0?"disabled":""}>◀ Précédent</button>
+        <button class="btn sm" data-act="next" ${idx===c.eleves.length-1?"disabled":""}>Suivant ▶</button>
+        <span class="grow"></span>
+        <button class="btn ghost sm" data-act="compact">${V.compact?"Afficher les descripteurs":"Masquer les descripteurs"}</button>
+      </div>
+      ${crits}
+    </div>
+  </div>`;
+}
+
+function viewTableau(ev,g,c){
+  const head = `<tr><th>Élève</th><th style="min-width:180px">Statut</th>${g.lignes.map(l=>`<th>${esc(l.element)}<div class="small muted">${Math.round(share(g,l))} %</div></th>`).join("")}<th style="min-width:80px">Note /20</th></tr>`;
+  const rows = c.eleves.map(e=>{
+    const st = statutOf(ev,e), off = exclu(st), ne = neOf(ev,e)||{};
+    const notes = ev.notes[e.id]||{};
+    const r = noteEleve(ev,g,e);
+    const sel = `<select data-act-change="statutT" data-e="${e.id}" style="min-height:38px;padding:4px 8px;font-size:13px">${Object.entries(STATUTS).map(([k,v])=>`<option value="${k}" ${k===st?"selected":""}>${v.label}</option>`).join("")}</select>`;
+    const cell = l => {
+      if(off) return `<span class="muted">${STATUTS[st].court}</span>`;
+      const neBtn = st==="part" ? `<button class="${ne[l.id]?'sel nebtn':'nebtn'}" title="Non évaluable" data-act="neT" data-e="${e.id}" data-l="${l.id}">NE</button>` : "";
+      if(ne[l.id]) return `<div class="mini">${neBtn}</div>`;
+      return `<div class="mini">${g.degres.map((d,k)=>`<button class="m${k} ${notes[l.id]===k?'sel':''}" title="${esc(d.label)}" data-act="pickT" data-e="${e.id}" data-l="${l.id}" data-k="${k}">${esc(d.court||k+1)}</button>`).join("")}${neBtn}</div>`;
+    };
+    const note = off ? STATUTS[st].court : (r.total ? fmt(r.note) : "NE");
+    return `<tr><td>${esc(e.nom)}</td><td>${sel}</td>${g.lignes.map(l=>`<td>${cell(l)}</td>`).join("")}
+      <td class="nbadge" style="font-size:16px">${note}${!off && r.done && r.done<r.total?"<span class='muted small'>*</span>":""}</td></tr>`;
+  }).join("");
+  return `<div class="tblwrap"><table class="t"><thead>${head}</thead><tbody>${rows}</tbody></table></div>
+    <p class="small muted">* note provisoire (tous les éléments ne sont pas encore renseignés). Touche à nouveau un degré pour l'effacer. En dispense partielle, « NE » retire l'élément de la note de l'élève.</p>`;
+}
+
+/* ============================================================
+   SAUVEGARDE
+   ============================================================ */
+function viewSauvegarde(){
+  return `<h2>${SITE?"Compte et sauvegarde":"Sauvegarde"}</h2>
+    ${SITE && SB_USER ? `<div class="card row spread"><div><h3 style="margin:0">Mon compte</h3><div class="small muted">${esc(SB_USER.email||"")}</div></div><button class="btn sec" data-act="signOut">Se déconnecter</button></div>` : ""}
+    <div class="card">
+      <p style="margin-top:0">${SYNC.ready ? `☁️ <b>Synchronisation active.</b> Tes grilles, classes et évaluations sont enregistrées dans ton espace privé lié à ton compte${SITE?"":" Claude"} : tu les retrouves sur l'iPad comme sur l'ordinateur. Sans réseau, tout reste gardé sur l'appareil et part dès que la connexion revient.` : `📱 Tes données sont <b>gardées dans ce navigateur</b>. ${SITE?"La synchronisation démarre dès que la connexion internet revient.":"Ouvre l'application en étant connectée à Claude pour activer la synchronisation entre tes appareils."}`}</p>
+      <p class="small muted">Tu peux aussi exporter une copie de sécurité de temps en temps.</p>
+      <div class="row"><button class="btn" data-act="bkExport">Exporter une sauvegarde (.json)</button>
+      <label class="btn sec" style="display:inline-flex;align-items:center">Importer une sauvegarde<input type="file" accept=".json,application/json" id="bkFile" hidden></label></div>
+    </div>
+    <div class="card">
+      <h3>Remettre à zéro</h3>
+      <p class="small muted" style="margin-top:0">Efface toutes les grilles, classes et évaluations${SYNC.ready?" <b>sur tous tes appareils</b>":" de ce navigateur"}.</p>
+      <button class="btn danger" data-act="reset">Tout effacer</button>
+    </div>`;
+}
+
+/* ============================================================
+   Modale / toast / export
+   ============================================================ */
+function modal(html, setup, collect){
+  return new Promise(res=>{
+    const root = $("#modalRoot");
+    root.innerHTML = `<div class="modal"><div class="box">${html}</div></div>`;
+    if(setup) setup(root);
+    root.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{ const v=b.dataset.m; const out = (v!=="no" && collect) ? {...collect(root), _m:v} : v; root.innerHTML=""; res(out); }));
+  });
+}
+async function askConfirm(msg, ok="Supprimer"){
+  const v = await modal(`<p style="margin-top:0;font-size:17px">${msg}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-m="no">Annuler</button><button class="btn danger" data-m="ok">${ok}</button></div>`);
+  return v==="ok";
+}
+function frDate(iso){ const [y,m,d] = String(iso||"").split("-"); return d ? `${d}/${m}/${y}` : iso; }
+async function dispenseModal(el){
+  const today = new Date().toISOString().slice(0,10);
+  const v = await modal(`<h3 style="margin-top:0">Dispense — ${esc(el.nom)}</h3>
+    <label class="f">Type</label>
+    <div class="seg" id="dType"><button class="on" data-t="totale">Totale</button><button data-t="partielle">Partielle</button></div>
+    <div class="grid2"><div><label class="f">Du</label><input type="date" id="dDu" value="${today}"></div>
+    <div><label class="f">Au (facultatif)</label><input type="date" id="dAu"></div></div>
+    <p class="small muted">Sans date de fin, la dispense s'applique jusqu'à ce que tu la retires.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" data-m="no">Annuler</button><button class="btn" data-m="ok">Enregistrer</button></div>`,
+    root=>{ root.querySelectorAll("#dType button").forEach(b=>b.addEventListener("click",()=>{ root.querySelectorAll("#dType button").forEach(x=>x.classList.toggle("on",x===b)); })); },
+    root=>({ type: root.querySelector("#dType .on").dataset.t, du: root.querySelector("#dDu").value, au: root.querySelector("#dAu").value }));
+  if(!v || v==="no") return null;
+  if(v.du && v.au && v.au < v.du){ toast("La date de fin est avant la date de début"); return null; }
+  return v;
+}
+function toast(t){
+  const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d);
+  setTimeout(()=>d.remove(),2200);
+}
+let downloadsP = null;
+function getDownloads(){
+  if(!downloadsP) downloadsP = (window.claude && typeof window.claude.use==="function") ? window.claude.use("downloads").catch(()=>null) : Promise.resolve(null);
+  return downloadsP;
+}
+async function offerFile(filename, data, label){
+  const dl = await getDownloads();
+  if(dl){
+    try{ await dl.save({filename, data}); toast("Fichier prêt"); return; }
+    catch(e){ if(e && e.code==="declined") return; }
+  }
+  if(!(window.claude && typeof window.claude.use==="function")){
+    /* site classique : téléchargement direct */
+    try{
+      const ext = filename.split(".").pop();
+      const blob = new Blob([data], {type: ext==="csv" ? "text/csv;charset=utf-8" : "application/json"});
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+      document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      toast("Fichier téléchargé"); return;
+    }catch(e){}
+  }
+  // repli : copier le contenu
+  await modal(`<h3>${esc(label)}</h3><p class="small muted" style="margin-top:0">Le téléchargement n'est pas disponible ici. Copie le texte ci-dessous et colle-le dans un tableur ou un fichier.</p>
+    <textarea readonly id="cpTxt">${esc(data)}</textarea>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn sec" id="cpBtn">Copier</button><button class="btn" data-m="ok">Fermer</button></div>`);
+}
+document.addEventListener("click", async ev=>{
+  if(ev.target.id==="cpBtn"){ try{ await navigator.clipboard.writeText($("#cpTxt").value); toast("Copié"); }catch(e){ $("#cpTxt").select(); } }
+});
+
+function csvCell(v){ v=String(v??""); return /[;"\n]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v; }
+/* ---------- Export Pronote : nom + note /20, codes Pronote (A, N, Z, D) ---------- */
+async function exportPronote(){
+  const ev = byId(S.evals, V.evalId), g = byId(S.grilles, ev.grilleId), c = byId(S.classes, ev.classeId);
+  let absCode = "A"; try{ absCode = localStorage.getItem(KEY+".absPronote") || "A"; }catch(e){}
+  const eleves = [...c.eleves].sort((x,y)=>x.nom.localeCompare(y.nom,"fr",{sensitivity:"base"}));
+  const incomplets = eleves.filter(e=>{ const st=statutOf(ev,e); if(exclu(st)) return false; const r=noteEleve(ev,g,e); return r.total && r.done<r.total; });
+  const opt = (k,l)=>`<button class="${absCode===k?'on':''}" data-c="${k}">${l}</button>`;
+  const res = await modal(`<h3 style="margin-top:0">Export Pronote</h3>
+    <p class="small muted" style="margin-top:0">Un fichier avec deux colonnes, <b>Élève</b> et <b>Note</b> (sur 20), trié par ordre alphabétique. Les dispensés sont notés <b>D</b>.</p>
+    <label class="f">Les élèves absents sont notés</label>
+    <div class="seg" id="absSeg" style="flex-wrap:wrap">${opt("A","A · absence justifiée")}${opt("N","N · non noté")}${opt("Z","Z · vaut 0")}</div>
+    ${incomplets.length ? `<div class="warn" style="margin-top:12px">${incomplets.length} élève${incomplets.length>1?"s n'ont":" n'a"} pas tous les éléments renseignés (${incomplets.slice(0,4).map(e=>esc(e.nom)).join(", ")}${incomplets.length>4?"…":""}). Leur note est laissée vide.</div>` : ""}
+    <p class="small muted">Dans Pronote, l'import depuis un fichier Excel se fait depuis le <b>Client PRONOTE</b>. Vérifie que les noms sont écrits comme dans Pronote.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost" data-m="no">Annuler</button><button class="btn sec" data-m="copy">Copier les notes</button><button class="btn" data-m="ok">Télécharger le fichier</button></div>`,
+    root=>{
+      root.querySelectorAll("#absSeg button").forEach(b=>b.addEventListener("click",()=>{ root.querySelectorAll("#absSeg button").forEach(x=>x.classList.toggle("on",x===b)); }));
+    },
+    root=>({ abs: root.querySelector("#absSeg .on").dataset.c }));
+  if(!res || res==="no") return;
+  try{ localStorage.setItem(KEY+".absPronote", res.abs); }catch(e){}
+  const valeur = e => {
+    const st = statutOf(ev,e);
+    if(st==="abs") return res.abs;
+    if(st==="disp") return "D";
+    const r = noteEleve(ev,g,e);
+    if(!r.total) return "D";                       /* dispense partielle sur tous les éléments */
+    if(r.done<r.total || r.note==null) return "";
+    return (Math.round(r.note*10)/10).toString().replace(".",",");
+  };
+  if(res._m==="copy"){
+    const txt = eleves.map(e=>`${e.nom}\t${valeur(e)}`).join("\n");
+    try{ await navigator.clipboard.writeText(txt); toast("Noms et notes copiés"); }
+    catch(e){ await modal(`<h3>Notes</h3><textarea readonly id="cpTxt">${esc(txt)}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn sec" id="cpBtn">Copier</button><button class="btn" data-m="ok">Fermer</button></div>`); }
+    return;
+  }
+  const lines = ["Élève;Note", ...eleves.map(e=>[e.nom, valeur(e)].map(csvCell).join(";"))];
+  const name = `Pronote - ${ev.titre} - ${c.nom}`.replace(/[\\/:*?"<>|]/g,"-") + ".csv";
+  offerFile(name, "﻿"+lines.join("\r\n"), "Notes pour Pronote");
+}
+
+function exportCSV(){
+  const ev = byId(S.evals, V.evalId), g = byId(S.grilles, ev.grilleId), c = byId(S.classes, ev.classeId);
+  const head = ["Élève", ...g.lignes.map(l=>`${l.element} (${Math.round(share(g,l))} %)`), "Note /20"];
+  const lines = [head.map(csvCell).join(";")];
+  for(const e of c.eleves){
+    const st = statutOf(ev,e);
+    if(exclu(st)){ lines.push([e.nom, ...g.lignes.map(()=>""), st==="abs"?"Abs":"D"].map(csvCell).join(";")); continue; }
+    const n = ev.notes[e.id]||{}, ne = neOf(ev,e)||{}; const r = noteEleve(ev,g,e);
+    const val = r.total ? (r.note==null?"":(Math.round(r.note*10)/10).toString().replace(".",",")) : "D";
+    lines.push([e.nom, ...g.lignes.map(l=> ne[l.id] ? "NE" : (n[l.id]!=null ? (g.degres[n[l.id]].court||g.degres[n[l.id]].label) : "")), val].map(csvCell).join(";"));
+  }
+  const name = `${ev.titre} - ${c.nom}`.replace(/[\\/:*?"<>|]/g,"-") + ".csv";
+  offerFile(name, "﻿"+lines.join("\r\n"), "Notes au format CSV");
+}
+
+/* ============================================================
+   Liaison des champs
+   ============================================================ */
+function setByBind(path, value){
+  const [scope, ...rest] = path.split(".");
+  if(scope==="g"){
+    const g = byId(S.grilles, V.gEdit);
+    if(rest[0]==="degres"){ const d=g.degres[+rest[1]]; d[rest[2]] = rest[2]==="pts" ? (parseFloat(value)||0) : value; }
+    else if(rest[0]==="ref"){
+      g.ref = value; /* garde le même champ s'il existe dans le nouveau programme */
+      g.lignes.forEach(l=>{ l.socle = socleOpts(g,l.domaine)[0] || ""; });
+      normalizeGrille(g);
+    }
+    else if(rest[0]==="ca"){ g.ca = value; normalizeGrille(g); }
+    else g[rest[0]] = value;
+    return g;
+  }
+  if(scope==="l"){
+    const g = byId(S.grilles, V.gEdit); const l = byId(g.lignes, rest[0]); const k = rest[1];
+    if(k==="desc") l.desc[+rest[2]] = value;
+    else if(k==="poids") l.poids = Math.max(0, parseFloat(value)||0);
+    else if(k==="domaine"){ l.domaine = value; l.socle = socleOpts(g,value)[0] || ""; }
+    else if(k==="socleSel"){ l.socle = value==="__autre" ? "" : value; }
+    else if(k==="afcSel"){ l.afc = value; l.objectif = ""; }
+    else l[k] = value;
+    return g;
+  }
+  if(scope==="c"){ const c = byId(S.classes, V.cEdit); c[rest[0]] = value; }
+  if(scope==="e"){ const c = byId(S.classes, V.cEdit); const e = byId(c.eleves, rest[0]); if(e) e[rest[1]] = value; }
+}
+document.addEventListener("input", ev=>{
+  const t = ev.target; const b = t.dataset && t.dataset.bind; if(!b || t.tagName==="SELECT") return;
+  const g = setByBind(b, t.value); save();
+  if(t.dataset.live==="share" && g) refreshShares(g);
+});
+document.addEventListener("change", async ev=>{
+  const t = ev.target;
+  if(t.dataset && t.dataset.actChange==="statutT"){
+    const evv = byId(S.evals,V.evalId); (evv.statuts ||= {})[t.dataset.e] = t.value;
+    const y = window.scrollY; save(); render(); window.scrollTo({top:y}); return;
+  }
+  if(t.id==="bkFile"){ importBackup(t.files[0]); return; }
+  const b = t.dataset && t.dataset.bind; if(!b) return;
+  if(b==="g.ref" || b==="g.ca"){
+    const g = byId(S.grilles, V.gEdit);
+    if(g && g.lignes.length && !(await askConfirm("Les attendus des éléments évalués vont être remplacés par ceux du nouveau champ. Tes descripteurs et importances sont conservés. Continuer ?","Continuer"))){ render(); return; }
+  }
+  if(t.tagName==="SELECT"){ setByBind(b, t.value); save(); if(t.dataset.rerender) render(); }
+});
+
+function importBackup(file){
+  if(!file) return;
+  const rd = new FileReader();
+  rd.onload = async ()=>{
+    try{
+      const data = JSON.parse(rd.result);
+      if(!data || !Array.isArray(data.grilles) || !Array.isArray(data.classes) || !Array.isArray(data.evals)) throw 0;
+      if(!(await askConfirm("Remplacer toutes les données actuelles par cette sauvegarde ?","Remplacer"))) return;
+      S = data; save(); V.gEdit=V.cEdit=V.evalId=null; render(); toast("Sauvegarde importée");
+    }catch(e){ toast("Fichier non reconnu"); }
+  };
+  rd.readAsText(file);
+}
+
+/* ============================================================
+   Actions
+   ============================================================ */
+document.addEventListener("click", async ev=>{
+  const btn = ev.target.closest("[data-act]"); if(!btn || btn.disabled) return;
+  const a = btn.dataset.act, id = btn.dataset.id;
+  const g = V.gEdit && byId(S.grilles, V.gEdit);
+  switch(a){
+    case "tab": V.tab = btn.dataset.k; V.gEdit=V.cEdit=null; if(V.tab!=="evaluer") V.evalId=null; break;
+    /* grilles */
+    case "gNew": {
+      const ng = { id:uid(), ref:"c4old", apsa:"", ca:"CA4", niveau:"", degres:clone(DEF_DEGRES), lignes:[] };
+      ng.lignes.push(newLigne(ng)); S.grilles.push(ng); V.gEdit = ng.id; break; }
+    case "gEdit": V.gEdit = id; break;
+    case "gBack": V.gEdit = null; break;
+    case "gDup": { const src = byId(S.grilles,id); const cp = clone(src); cp.id=uid(); cp.apsa = src.apsa+" (copie)"; cp.lignes.forEach(l=>l.id=uid()); S.grilles.push(cp); toast("Grille dupliquée"); break; }
+    case "gDel": {
+      const used = S.evals.some(e=>e.grilleId===id);
+      if(!(await askConfirm(used ? "Cette grille est utilisée par une évaluation : l'évaluation ne pourra plus être ouverte. Supprimer quand même ?" : "Supprimer cette grille ?"))) return;
+      S.grilles = S.grilles.filter(x=>x.id!==id); break; }
+    case "lAdd": g.lignes.push(newLigne(g)); break;
+    case "lDel": { if(!(await askConfirm("Supprimer cet élément évalué ?"))) return; g.lignes = g.lignes.filter(l=>l.id!==id); break; }
+    case "lUp": case "lDown": {
+      const i = g.lignes.findIndex(l=>l.id===id), j = a==="lUp"? i-1 : i+1;
+      if(j<0 || j>=g.lignes.length) return; [g.lignes[i], g.lignes[j]] = [g.lignes[j], g.lignes[i]]; break; }
+    case "wMinus": case "wPlus": {
+      const l = byId(g.lignes,id); l.poids = Math.max(0,(+l.poids||0) + (a==="wPlus"?5:-5));
+      const inp = document.querySelector(`[data-bind="l.${id}.poids"]`); if(inp) inp.value = l.poids;
+      refreshShares(g); save(); return; }
+    /* classes */
+    case "cCreate": {
+      const nom = $("#cNom").value.trim(); const names = parseNames($("#cEleves").value);
+      if(!nom){ toast("Donne un nom à la classe"); return; }
+      const etab = $("#cEtab").value.trim(), annee = $("#cAnnee").value;
+      S.classes.push({ id:uid(), nom, etab, annee, eleves:names.map(n=>({id:uid(),nom:n})) });
+      V.lastEtab = etab; if(V.annee!=="tout") V.annee = annee; toast("Classe créée"); break; }
+    case "annee": V.annee = btn.dataset.k; break;
+    case "cEdit": V.cEdit = id; break;
+    case "cBack": V.cEdit = null; break;
+    case "cDel": {
+      if(!(await askConfirm("Supprimer cette classe ? Les évaluations liées ne pourront plus être ouvertes."))) return;
+      S.classes = S.classes.filter(x=>x.id!==id); break; }
+    case "cAddEleves": { const c = byId(S.classes,V.cEdit); parseNames($("#cAdd").value).forEach(n=>c.eleves.push({id:uid(),nom:n})); break; }
+    case "cSort": { const c = byId(S.classes,V.cEdit); c.eleves.sort((x,y)=>x.nom.localeCompare(y.nom,"fr")); break; }
+    case "eDel": { const c = byId(S.classes,V.cEdit); if(!(await askConfirm("Retirer cet élève de la classe ?","Retirer"))) return; c.eleves = c.eleves.filter(e=>e.id!==id); break; }
+    /* évaluations */
+    case "evCreate": {
+      const gr = byId(S.grilles,$("#evGrille").value), cl = byId(S.classes,$("#evClasse").value);
+      const date = /^\d{4}-\d{2}-\d{2}$/.test($("#evDate").value.trim()) ? $("#evDate").value.trim() : new Date().toISOString().slice(0,10);
+      const e = { id:uid(), grilleId:gr.id, classeId:cl.id, titre: $("#evTitre").value.trim() || `${gr.apsa} — ${cl.nom}`, date, notes:{}, statuts:{}, ne:{} };
+      S.evals.push(e); V.evalId = e.id; V.stuId = null; break; }
+    case "evOpen": V.evalId = id; V.stuId = null; break;
+    case "evBack": V.evalId = null; break;
+    case "evDel": { if(!(await askConfirm("Supprimer cette évaluation et toutes ses notes ?"))) return; S.evals = S.evals.filter(e=>e.id!==id); break; }
+    case "mode": V.mode = btn.dataset.k; break;
+    case "compact": V.compact = !V.compact; break;
+    case "stu": V.stuId = id; window.scrollTo({top:0}); break;
+    case "prev": case "next": {
+      const evv = byId(S.evals,V.evalId), c = byId(S.classes, evv.classeId);
+      const i = c.eleves.findIndex(e=>e.id===V.stuId); const n = c.eleves[i + (a==="next"?1:-1)];
+      if(n){ V.stuId = n.id; window.scrollTo({top:0}); } break; }
+    case "statut": { const evv = byId(S.evals,V.evalId); (evv.statuts ||= {})[V.stuId] = btn.dataset.k; break; }
+    case "ne": case "neT": {
+      const evv = byId(S.evals,V.evalId); const sid = a==="ne" ? V.stuId : btn.dataset.e; const l = btn.dataset.l;
+      const m = (evv.ne ||= {})[sid] ||= {};
+      if(m[l]) delete m[l]; else m[l] = true;
+      const y = window.scrollY; save(); render(); window.scrollTo({top:y}); return; }
+    case "dispAdd": {
+      const c = byId(S.classes,V.cEdit), el = byId(c.eleves,id);
+      const res = await dispenseModal(el); if(!res) return;
+      (el.dispenses ||= []).push(res); break; }
+    case "dispDel": {
+      const c = byId(S.classes,V.cEdit), el = byId(c.eleves,id);
+      el.dispenses = (el.dispenses||[]).filter((_,i)=>i!==+btn.dataset.i); break; }
+    case "pick": case "pickT": {
+      const evv = byId(S.evals,V.evalId); const sid = a==="pick" ? V.stuId : btn.dataset.e;
+      const k = +btn.dataset.k, l = btn.dataset.l;
+      const n = evv.notes[sid] = evv.notes[sid] || {};
+      if(n[l]===k) delete n[l]; else n[l]=k;
+      const y = window.scrollY; save(); render(); window.scrollTo({top:y}); return; }
+    case "exportCSV": exportCSV(); return;
+    case "exportPronote": exportPronote(); return;
+    case "signOut": signOut(); return;
+    /* sauvegarde */
+    case "bkExport": offerFile(`eval-eps-sauvegarde-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(S,null,1), "Sauvegarde"); return;
+    case "reset": { if(!(await askConfirm("Effacer toutes les données de ce navigateur ?","Tout effacer"))) return; S = { v:1, grilles:[], classes:[], evals:[] }; V.evalId=V.gEdit=V.cEdit=null; toast("Données effacées"); break; }
+    default: return;
+  }
+  save(); render();
+});
+
+function newLigne(g){
+  const ca = caOf(g);
+  return { id:uid(), domaine:"D1", socle:socleOpts(g,"D1")[0]||"", afc:ca.afc[0].t, objectif:"", element:"", poids:25, desc:["","","",""] };
+}
+function parseNames(txt){ return txt.split(/\r?\n/).map(s=>s.replace(/\t+/g," ").trim()).filter(Boolean); }
+
+/* mise à niveau des données (anciennes versions, données venues d'un autre appareil) */
+const RENOMS = {"Développer sa motricité et apprendre à s'exprimer en utilisant son corps":"Développer sa motricité et apprendre à s'exprimer avec son corps",
+  "Apprendre à entretenir sa santé par une activité physique régulière":"Apprendre à entretenir sa santé par une activité physique régulière, raisonnée et raisonnable"};
+function upgradeData(){
+  S.classes.forEach(c=>{ if(!c.annee) c.annee = anneeCourante(); if(c.etab==null) c.etab = ""; if(!c.eleves) c.eleves=[]; });
+  S.evals.forEach(e=>{
+    e.notes = e.notes||{}; e.statuts = e.statuts||{}; e.ne = e.ne||{};
+    if(e.absents){ for(const [k,v] of Object.entries(e.absents)) if(v && !e.statuts[k]) e.statuts[k]="abs"; delete e.absents; }
+  });
+  S.grilles.forEach(g=>{ if(!REFS[g.ref]) g.ref="c4old"; g.lignes.forEach(l=>{ if(l.objectif==null) l.objectif=""; if(g.ref==="c4old" && RENOMS[l.socle]) l.socle = RENOMS[l.socle]; }); normalizeGrille(g); });
+  if(V.annee!=="tout" && !S.classes.some(c=>c.annee===V.annee)) V.annee = "tout";
+}
+
+/* ============================================================
+   Synchronisation via le compte Claude (espace privé de l'utilisatrice)
+   Un document par grille / classe / évaluation : data/users/<id>/<g|c|e>_<id>
+   ============================================================ */
+const SYNC = { col:null, uid:null, last:new Map(), ready:false, first:true, known:false,
+               queue:Promise.resolve(), timer:null, loadTimer:null, retryTimer:null, pendingRender:false,
+               tomb:new Map(),      /* suppressions envoyées, gardées jusqu'à confirmation du serveur */
+               recent:new Map() };  /* écritures récentes : une réponse plus ancienne du serveur ne doit pas les annuler */
+const GARDE_MS = 90000;
+const PILL = {
+  local:["📱 Sur cet appareil",""], loading:["☁️ Connexion…",""], saving:["☁️ Enregistrement…","ok"],
+  ok:["☁️ Synchronisé","ok"], slow:["⚠️ Hors ligne · gardé sur l'appareil","warn"],
+  error:["⚠️ Synchro en pause · gardé sur l'appareil","warn"], full:["⚠️ Espace de synchro plein","warn"]
+};
+function setStatus(k){ SYNC.status=k; const el=$("#syncPill"); if(!el) return; el.textContent=PILL[k][0]; el.className="syncpill "+PILL[k][1]; }
+
+/* JSON à clés triées : la base peut réordonner les champs, la comparaison reste fiable */
+function canon(x){
+  const tri = v => Array.isArray(v) ? v.map(tri)
+    : (v && typeof v==="object") ? Object.keys(v).sort().reduce((o,k)=>{ if(v[k]!==undefined) o[k]=tri(v[k]); return o; },{})
+    : v;
+  return JSON.stringify(tri(x));
+}
+function entities(){
+  const m = new Map();
+  S.grilles.forEach((v,o)=>m.set("g_"+v.id, canon({k:"g",o,v})));
+  S.classes.forEach((v,o)=>m.set("c_"+v.id, canon({k:"c",o,v})));
+  S.evals.forEach((v,o)=>m.set("e_"+v.id, canon({k:"e",o,v})));
+  return m;
+}
+function fromEntities(m){
+  const parts = {g:[],c:[],e:[]};
+  for(const j of m.values()){ try{ const d=JSON.parse(j); if(parts[d.k] && d.v && d.v.id) parts[d.k].push(d); }catch(e){} }
+  const srt = a => a.sort((x,y)=>(x.o??0)-(y.o??0)).map(d=>d.v);
+  return { v:1, grilles:srt(parts.g), classes:srt(parts.c), evals:srt(parts.e) };
+}
+/* éléments d'exemple créés automatiquement sur un appareil neuf : jamais renvoyés en ligne
+   quand le compte a déjà des données (sinon la classe test réapparaît après suppression) */
+const empreinteGrille = g => JSON.stringify([g.apsa, (g.lignes||[]).map(l=>[l.element, l.poids, l.desc])]);
+const EMPREINTE_LUTTE = empreinteGrille(seed().grilles[0]);
+function estExemple(kind, v){
+  if(!v) return false;
+  if(v.demo) return true;
+  if(kind==="c") return v.nom==="Classe test (à supprimer)";
+  if(kind==="g") return empreinteGrille(v)===EMPREINTE_LUTTE;
+  return false;
+}
+function persistLast(){ try{
+  localStorage.setItem(KEY+".last."+SYNC.uid, JSON.stringify([...SYNC.last]));
+  localStorage.setItem(KEY+".tomb."+SYNC.uid, JSON.stringify([...SYNC.tomb]));
+}catch(e){} }
+
+function scheduleSync(){
+  if(!SYNC.ready) return;
+  if(SYNC.timer) return;                          /* déjà prévu : on ne repousse pas indéfiniment */
+  SYNC.timer = setTimeout(()=>{ SYNC.timer = null; pushSync(); }, 600);
+}
+function pushSync(){
+  if(!SYNC.ready) return;
+  const cur = entities(), jobs = [];
+  for(const [k,j] of cur) if(SYNC.last.get(k)!==j) jobs.push({k, j});
+  for(const k of SYNC.last.keys()) if(!cur.has(k)) jobs.push({k, j:null});
+  if(!jobs.length) return;
+  const now = Date.now();
+  jobs.forEach(({k,j})=>{
+    if(j==null){ SYNC.last.delete(k); SYNC.tomb.set(k, now); SYNC.recent.delete(k); }
+    else { SYNC.last.set(k,j); SYNC.recent.set(k,{j, t:now}); SYNC.tomb.delete(k); }
+  });
+  persistLast(); setStatus("saving");
+  SYNC.queue = SYNC.queue.then(async ()=>{
+    let failed = false;
+    for(const {k,j} of jobs){
+      const ref = SYNC.col.doc(k);
+      const run = () => j==null ? ref.delete() : ref.set(JSON.parse(j));
+      try{ await run(); }
+      catch(e){
+        if(e && e.code==="unavailable"){ try{ await new Promise(r=>setTimeout(r,800+Math.random()*800)); await run(); continue; }catch(e2){ e=e2; } }
+        failed = true;
+        /* l'élément sera renvoyé au prochain enregistrement */
+        if(j==null) SYNC.last.set(k,"__suppr_en_attente"); else SYNC.last.delete(k);
+        if(e && e.code==="quota_exceeded"){ setStatus("full"); }
+        else if(e && (e.code==="revoked"||e.code==="not_granted"||e.code==="capability_disabled")){ SYNC.ready=false; setStatus("local"); return; }
+      }
+    }
+    persistLast();
+    if(failed){ if(SYNC.status!=="full") setStatus("error"); clearTimeout(SYNC.retryTimer); SYNC.retryTimer = setTimeout(pushSync, 20000); }
+    else setStatus("ok");
+  });
+}
+
+function onRemote(snap){
+  const remote = new Map();
+  snap.docs.forEach(d=>{ if(/^[gce]_/.test(d.id)) remote.set(d.id, canon(d.data())); });
+  if(SYNC.first){
+    if(snap.metadata.fromCache) return;          /* on attend la réponse du serveur */
+    clearTimeout(SYNC.loadTimer);
+    SYNC.first = false;
+    if(!SYNC.known && remote.size){
+      /* premier passage de cet appareil : on réunit ce qui est déjà en ligne et ce qui est sur l'appareil,
+         sans doublonner ce qui est identique (ex. la grille d'exemple présente des deux côtés) */
+      try{ localStorage.setItem(KEY+".avantSynchro", JSON.stringify(S)); }catch(e){}
+      const sansId = j => { try{ const d=JSON.parse(j); return d.k+JSON.stringify(d.v,(key,val)=>key==="id"?undefined:val); }catch(e){ return j; } };
+      const empreintes = new Set([...remote.values()].map(sansId));
+      const refs = new Set(); S.evals.forEach(e=>{ refs.add("g_"+e.grilleId); refs.add("c_"+e.classeId); });
+      const merged = new Map(remote);
+      for(const [k,j] of entities()){
+        if(merged.has(k)) continue;
+        if(k[0]!=="e" && !refs.has(k) && (empreintes.has(sansId(j)) || estExemple(k[0], JSON.parse(j).v))) continue;
+        merged.set(k,j);
+      }
+      SYNC.last = new Map(remote);
+      S = fromEntities(merged); upgradeData();
+      V.gEdit=V.cEdit=V.evalId=null;
+      SYNC.ready = true; persistLast(); save(); render();
+      pushSync(); if(SYNC.status!=="saving") setStatus("ok");
+      toast("Synchronisation activée");
+      return;
+    }
+    SYNC.ready = true;
+    if(SYNC.known) mergeRemote(remote);
+    pushSync();                                   /* envoie ce qui n'est pas encore en ligne */
+    if(SYNC.status==="loading"||SYNC.status==="slow") setStatus("ok");
+    return;
+  }
+  if(snap.metadata.hasPendingWrites || snap.metadata.fromCache) return;   /* écritures en cours ou copie non confirmée */
+  mergeRemote(remote);
+}
+
+function mergeRemote(remote){
+  const cur = entities(); let changed = false; const now = Date.now();
+  /* suppressions : confirmées quand le document a disparu ; sinon on ne le fait pas revenir et on redemande la suppression */
+  for(const [k,t] of [...SYNC.tomb]){
+    if(!remote.has(k)) { if(now - t > GARDE_MS) SYNC.tomb.delete(k); continue; }
+    remote.delete(k);
+    if(now - t > 15000){ SYNC.tomb.set(k, now); SYNC.queue = SYNC.queue.then(()=>SYNC.col.doc(k).delete().catch(()=>{})); }
+  }
+  /* écritures récentes : on ignore une version plus ancienne renvoyée par le serveur */
+  const garde = new Set();
+  for(const [k,r] of [...SYNC.recent]){
+    if(now - r.t > GARDE_MS){ SYNC.recent.delete(k); continue; }
+    if(remote.get(k)!==r.j) garde.add(k);
+  }
+  for(const [k,j] of remote){
+    if(garde.has(k)) continue;
+    const lastJ = SYNC.last.get(k);
+    if(lastJ===j) continue;
+    const localJ = cur.get(k);
+    const dirty = localJ !== lastJ;
+    if(!dirty){ if(localJ!==j){ cur.set(k,j); changed=true; } SYNC.last.set(k,j); }
+    else if(localJ===j){ SYNC.last.set(k,j); }
+    else { SYNC.last.set(k,j); }                  /* conflit : la version de cet appareil sera renvoyée */
+  }
+  for(const k of [...SYNC.last.keys()]){
+    if(remote.has(k) || garde.has(k)) continue;
+    if(SYNC.last.get(k)==="__suppr_en_attente"){ SYNC.last.delete(k); continue; }
+    if(cur.get(k)===SYNC.last.get(k)){ cur.delete(k); changed=true; }
+    SYNC.last.delete(k);
+  }
+  persistLast();
+  if(changed){
+    S = fromEntities(cur); upgradeData();
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+    if(V.gEdit && !byId(S.grilles,V.gEdit)) V.gEdit=null;
+    if(V.cEdit && !byId(S.classes,V.cEdit)) V.cEdit=null;
+    if(V.evalId && !byId(S.evals,V.evalId)) V.evalId=null;
+    safeRender();
+  }
+  scheduleSync();
+}
+
+function safeRender(){
+  const a = document.activeElement;
+  if(a && $("#app").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ SYNC.pendingRender = true; return; }
+  const y = window.scrollY; render(); window.scrollTo({top:y});
+}
+document.addEventListener("focusout", ()=>setTimeout(()=>{
+  if(!SYNC.pendingRender) return;
+  const a = document.activeElement;
+  if(a && $("#app").contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  SYNC.pendingRender = false; const y = window.scrollY; render(); window.scrollTo({top:y});
+}, 50));
+
+async function initSync(){
+  try{
+    if(!(window.claude && typeof window.claude.use==="function")){ setStatus("local"); return; }
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    if(!db || !user){ setStatus("local"); return; }
+    const uid = await user.id();
+    if(!uid){ setStatus("local"); return; }
+    SYNC.uid = uid;
+    SYNC.col = db.collection("data/users/" + uid);
+    try{ const l = localStorage.getItem(KEY+".last."+uid); if(l){ SYNC.last = new Map(JSON.parse(l)); SYNC.known = true; }
+         const tb = localStorage.getItem(KEY+".tomb."+uid); if(tb) SYNC.tomb = new Map(JSON.parse(tb)); }catch(e){}
+    setStatus("loading");
+    SYNC.loadTimer = setTimeout(()=>{ if(SYNC.first) setStatus("slow"); }, 10000);
+    SYNC.col.onSnapshot(onRemote, err=>{ clearTimeout(SYNC.loadTimer); SYNC.ready=false; setStatus(err && err.code==="revoked" ? "local" : "error"); });
+  }catch(e){ setStatus("local"); }
+}
+
+/* ============================================================
+   Version site : comptes enseignants (Supabase) — chacun ses données
+   ============================================================ */
+let SB = null, SB_USER = null;
+
+function supabaseCollection(sb, uid){
+  const err = e => { const m = (e && (e.message||"")) + ""; return { code: /fetch|network|Failed|timeout/i.test(m) ? "unavailable" : (e && e.code==="54000" || /quota|size/i.test(m) ? "quota_exceeded" : "invalid_argument"), message:m }; };
+  return {
+    doc: id => ({
+      set: async body => {
+        const { error } = await sb.from("items").upsert({ user_id:uid, id, kind:id[0], ord: body.o||0, data: body }, { onConflict:"user_id,id" });
+        if(error) throw err(error);
+      },
+      delete: async () => {
+        const { error } = await sb.from("items").delete().eq("user_id", uid).eq("id", id);
+        if(error) throw err(error);
+      }
+    }),
+    onSnapshot: (next) => {
+      let busy = false, again = false, t = null;
+      const fetchAll = async () => {
+        if(busy){ again = true; return; }
+        busy = true;
+        try{
+          const { data, error } = await sb.from("items").select("id,data").eq("user_id", uid);
+          if(!error){
+            const docs = data.map(r=>({ id:r.id, exists:true, data:()=>r.data }));
+            next({ docs, size:docs.length, empty:!docs.length, metadata:{ fromCache:false, hasPendingWrites:false }, docChanges:()=>[] });
+          }
+        }catch(e){}
+        busy = false;
+        if(again){ again = false; fetchAll(); }
+      };
+      const soon = () => { clearTimeout(t); t = setTimeout(fetchAll, 400); };
+      sb.channel("items-"+uid)
+        .on("postgres_changes", { event:"*", schema:"public", table:"items" }, p => {
+          const row = p.new && p.new.user_id ? p.new : p.old;
+          if(!row || !row.user_id || row.user_id===uid) soon();
+        }).subscribe();
+      document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") soon(); });
+      window.addEventListener("online", soon);
+      setInterval(fetchAll, 60000);
+      fetchAll();
+      return () => {};
+    }
+  };
+}
+
+function startSyncSupabase(){
+  SYNC.uid = SB_USER.id;
+  SYNC.col = supabaseCollection(SB, SB_USER.id);
+  try{ const l = localStorage.getItem(KEY+".last."+SYNC.uid); if(l){ SYNC.last = new Map(JSON.parse(l)); SYNC.known = true; }
+       const tb = localStorage.getItem(KEY+".tomb."+SYNC.uid); if(tb) SYNC.tomb = new Map(JSON.parse(tb)); }catch(e){}
+  setStatus("loading");
+  SYNC.loadTimer = setTimeout(()=>{ if(SYNC.first) setStatus("slow"); }, 10000);
+  SYNC.col.onSnapshot(onRemote);
+}
+
+/* ---------- écrans de connexion ---------- */
+let AUTH = { mode:"login", msg:"", err:"" };
+function viewAuth(){
+  const m = AUTH.mode;
+  const titre = {login:"Connexion", signup:"Créer un compte", forgot:"Mot de passe oublié", reset:"Nouveau mot de passe"}[m];
+  const champs = {
+    login: `<label class="f">Adresse e-mail</label><input type="email" id="aEmail" autocomplete="email">
+            <label class="f">Mot de passe</label><input type="password" id="aPass" autocomplete="current-password">`,
+    signup:`<label class="f">Adresse e-mail</label><input type="email" id="aEmail" autocomplete="email">
+            <label class="f">Mot de passe (8 caractères minimum)</label><input type="password" id="aPass" autocomplete="new-password">
+            <label class="f">Confirme le mot de passe</label><input type="password" id="aPass2" autocomplete="new-password">`,
+    forgot:`<label class="f">Adresse e-mail</label><input type="email" id="aEmail" autocomplete="email">`,
+    reset: `<label class="f">Nouveau mot de passe (8 caractères minimum)</label><input type="password" id="aPass" autocomplete="new-password">
+            <label class="f">Confirme le mot de passe</label><input type="password" id="aPass2" autocomplete="new-password">`
+  }[m];
+  const bouton = {login:"Se connecter", signup:"Créer mon compte", forgot:"Recevoir un lien", reset:"Enregistrer"}[m];
+  const liens = m==="login"
+    ? `<button class="btn ghost sm" data-auth="signup">Créer un compte</button><button class="btn ghost sm" data-auth="forgot">Mot de passe oublié ?</button>`
+    : (m==="reset" ? "" : `<button class="btn ghost sm" data-auth="login">← Retour à la connexion</button>`);
+  return `<div style="max-width:440px;margin:40px auto">
+    <div class="card">
+      <h2 style="margin-top:0">${titre}</h2>
+      <p class="small muted" style="margin-top:0">Éval EPS : grilles d'évaluation par APSA, notation par élève et export Pronote. Chaque enseignant a son propre espace : personne d'autre ne voit tes classes ni tes notes.</p>
+      <form id="authForm">${champs}
+        ${AUTH.err ? `<div class="warn" style="margin-top:12px">${esc(AUTH.err)}</div>` : ""}
+        ${AUTH.msg ? `<div class="warn" style="margin-top:12px;background:#e5f3e5;border-color:#b9dcb9;color:#1f5130">${esc(AUTH.msg)}</div>` : ""}
+        <button class="btn" type="submit" style="width:100%;margin-top:14px">${bouton}</button>
+      </form>
+      <div class="row spread" style="margin-top:12px">${liens}</div>
+    </div>
+    <p class="small muted" style="text-align:center">Données hébergées en France (Paris).</p>
+  </div>`;
+}
+function renderAuth(){
+  $("#nav").innerHTML = ""; $("#syncPill").style.display = "none";
+  $("#app").innerHTML = viewAuth();
+  const f = $("#authForm"); if(f) f.addEventListener("submit", submitAuth);
+  const e = $("#aEmail"); if(e) e.focus();
+}
+const AUTH_ERR = msg => {
+  const m = String(msg||"");
+  if(/Invalid login credentials/i.test(m)) return "Adresse e-mail ou mot de passe incorrect.";
+  if(/Email not confirmed/i.test(m)) return "Ton adresse n'est pas encore confirmée : clique sur le lien reçu par e-mail.";
+  if(/already registered|already been registered/i.test(m)) return "Un compte existe déjà avec cette adresse. Connecte-toi ou utilise « Mot de passe oublié ».";
+  if(/rate limit|too many/i.test(m)) return "Trop de tentatives ou d'e-mails envoyés. Réessaie dans quelques minutes.";
+  if(/Password should be|weak/i.test(m)) return "Mot de passe trop faible : 8 caractères minimum.";
+  return m || "Une erreur est survenue. Réessaie.";
+};
+async function submitAuth(ev){
+  ev.preventDefault();
+  const email = ($("#aEmail")?.value||"").trim(), pass = $("#aPass")?.value||"", pass2 = $("#aPass2")?.value;
+  AUTH.err = ""; AUTH.msg = "";
+  const btn = ev.target.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Patiente…";
+  try{
+    if(AUTH.mode==="login"){
+      const { error } = await SB.auth.signInWithPassword({ email, password:pass });
+      if(error) throw error; return;              /* onAuthStateChange prend le relais */
+    }
+    if(AUTH.mode==="signup" || AUTH.mode==="reset"){
+      if(pass.length < 8) throw new Error("Password should be at least 8");
+      if(pass !== pass2) { AUTH.err = "Les deux mots de passe ne sont pas identiques."; return renderAuth(); }
+    }
+    if(AUTH.mode==="signup"){
+      const { data, error } = await SB.auth.signUp({ email, password:pass, options:{ emailRedirectTo: location.origin + location.pathname } });
+      if(error) throw error;
+      if(!data.session){ AUTH.mode = "login"; AUTH.msg = "Compte créé ! Ouvre l'e-mail de confirmation que tu viens de recevoir, puis connecte-toi ici."; }
+      return renderAuth();
+    }
+    if(AUTH.mode==="forgot"){
+      const { error } = await SB.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      if(error) throw error;
+      AUTH.mode = "login"; AUTH.msg = "Si un compte existe pour cette adresse, un lien pour choisir un nouveau mot de passe vient d'être envoyé.";
+      return renderAuth();
+    }
+    if(AUTH.mode==="reset"){
+      const { error } = await SB.auth.updateUser({ password:pass });
+      if(error) throw error;
+      AUTH.mode = "login"; toast("Mot de passe modifié"); location.hash = ""; return;
+    }
+  }catch(e){ AUTH.err = AUTH_ERR(e && e.message); renderAuth(); }
+}
+document.addEventListener("click", ev=>{
+  const b = ev.target.closest("[data-auth]"); if(!b) return;
+  AUTH = { mode:b.dataset.auth, msg:"", err:"" }; renderAuth();
+});
+
+async function signOut(){
+  if(!(await askConfirm("Te déconnecter ? Tes données restent enregistrées dans ton compte.","Se déconnecter"))) return;
+  const uid = SB_USER && SB_USER.id;
+  try{ await SB.auth.signOut(); }catch(e){}
+  /* on ne laisse pas les données d'élèves sur un appareil partagé */
+  try{ [KEY, KEY+".last."+uid, KEY+".tomb."+uid].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  location.reload();
+}
+
+let BOOTED = false;
+function startApp(user){
+  if(BOOTED) return; BOOTED = true;
+  SB_USER = user;
+  KEY = "evalEps.v1.u." + user.id;
+  S = load() || seed(); if(!S.grilles) S = seed();
+  V.tab = S.evals.length ? "evaluer" : "grilles";
+  $("#syncPill").style.display = "";
+  upgradeData(); save(); render();
+  startSyncSupabase();
+}
+
+function bootSite(){
+  $("#app").innerHTML = `<div class="empty">Chargement…</div>`;
+  if(!window.supabase || !window.supabase.createClient){
+    $("#app").innerHTML = `<div class="card empty">Impossible de charger le service de connexion. Vérifie ta connexion internet puis recharge la page.</div>`; return;
+  }
+  SB = window.supabase.createClient(SITE.url, SITE.key, { auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
+  SB.auth.onAuthStateChange((event, session)=>{
+    if(event==="PASSWORD_RECOVERY"){ AUTH = { mode:"reset", msg:"", err:"" }; BOOTED = false; renderAuth(); return; }
+    if(AUTH.mode==="reset") return;
+    if(session && session.user) setTimeout(()=>startApp(session.user), 0);
+  });
+  SB.auth.getSession().then(({data})=>{
+    if(AUTH.mode==="reset") return;
+    if(data && data.session) startApp(data.session.user); else renderAuth();
+  });
+}
+
+if(SITE){
+  bootSite();
+} else {
+  upgradeData();
+  save();
+  render();
+  getDownloads();
+  initSync();
+}
+</script>
+</body>
+</html>
