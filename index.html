@@ -116,6 +116,19 @@ table.t th:first-child{background:#f7f6f1;z-index:4}
 .mini button.nebtn{width:auto;padding:0 8px;font-size:12px;color:var(--muted)}
 .mini button.nebtn.sel{background:#6b7480;border-color:#6b7480;color:#fff}
 .statseg{flex-wrap:wrap}
+.dbadge{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:800;font-size:12px;color:#fff;white-space:nowrap}
+.dbadge.d0{background:var(--d0)}.dbadge.d1{background:var(--d1)}.dbadge.d2{background:var(--d2)}.dbadge.d3{background:var(--d3)}
+.dbadge.big{font-size:20px;padding:8px 14px;border-radius:10px}
+.dtxt0{color:var(--d0)}.dtxt1{color:var(--d1)}.dtxt2{color:var(--d2)}.dtxt3{color:var(--d3)}
+.distbar{display:flex;height:26px;border-radius:8px;overflow:hidden;background:#eceae3}
+.distbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px}
+.distbar .d0{background:var(--d0)}.distbar .d1{background:var(--d1)}.distbar .d2{background:var(--d2)}.distbar .d3{background:var(--d3)}
+.grpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.grp{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fcfcfa}
+.prog{font-weight:800}.prog.up{color:var(--d3)}.prog.down{color:var(--d0)}.prog.eq{color:var(--muted)}
+.choixl{display:grid;gap:6px}
+.chk{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .stats{display:flex;gap:18px;flex-wrap:wrap}
 .stat b{display:block;font-size:22px}
@@ -556,6 +569,49 @@ function statutOf(ev, e){
 }
 const neOf = (ev, e) => statutOf(ev,e)==="part" ? (ev.ne?.[e.id]||{}) : null;
 const exclu = st => st==="abs" || st==="disp";
+/* évaluation ciblée : seuls les éléments choisis comptent, leurs importances sont recalculées */
+function vueGrille(ev, g){
+  if(!g || !ev || !Array.isArray(ev.lignes) || !ev.lignes.length) return g;
+  const lignes = g.lignes.filter(l=>ev.lignes.includes(l.id));
+  return lignes.length ? {...g, lignes} : g;
+}
+const estCiblee = (ev, g) => !!(g && Array.isArray(ev.lignes) && ev.lignes.length && g.lignes.some(l=>!ev.lignes.includes(l.id)));
+function choixLignesHTML(g, coches){
+  if(!g) return "";
+  return `<div class="choixl">${g.lignes.map(l=>`<label class="chk"><input type="checkbox" value="${l.id}" ${!coches || coches.includes(l.id) ? "checked" : ""}>
+      <span><b>${esc(l.element||"Élément sans nom")}</b> <span class="muted small">· ${Math.round(share(g,l))} % dans la grille complète</span></span></label>`).join("")}</div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost sm" type="button" data-chk="all">Tout cocher</button><button class="btn ghost sm" type="button" data-chk="none">Tout décocher</button></div>`;
+}
+document.addEventListener("click", ev=>{
+  const t = ev.target.closest("#evType button");
+  if(t){ document.querySelectorAll("#evType button").forEach(x=>x.classList.toggle("on", x===t));
+    const ti = $("#evTitre"); if(ti) ti.placeholder = t.dataset.t==="diag" ? "ex. Lutte — diagnostic" : "ex. Lutte — évaluation finale"; return; }
+  const b = ev.target.closest("[data-chk]"); if(!b) return;
+  const box = b.closest(".chkzone"); if(!box) return;
+  box.querySelectorAll("input[type=checkbox]").forEach(i=>i.checked = b.dataset.chk==="all");
+});
+/* ---------- évaluation diagnostique : positionnement sans note ---------- */
+const isDiag = ev => ev && ev.type==="diag";
+function positionOf(g, notes, ne){
+  const lignes = g.lignes.filter(l=>!(ne && ne[l.id]));
+  let s=0, sw=0, done=0;
+  for(const l of lignes){
+    const d = notes && notes[l.id];
+    if(d==null || !g.degres[d]) continue;
+    const w = +l.poids||0; s += w*d; sw += w; done++;
+  }
+  const moy = sw ? s/sw : (done ? 0 : null);
+  return { k: moy==null ? null : Math.min(g.degres.length-1, Math.max(0, Math.round(moy))), moy, done, total:lignes.length };
+}
+function posEleve(ev, g, e){ return positionOf(g, ev.notes[e.id], neOf(ev,e)); }
+function dBadge(g, k, title){ return k==null ? `<span class="muted">–</span>` : `<span class="dbadge d${k}" title="${esc(title||g.degres[k].label)}">${esc(g.degres[k].court||g.degres[k].label)}</span>`; }
+/* diagnostic le plus récent de la même classe sur la même grille, pour mesurer la progression */
+function diagLie(ev){
+  if(isDiag(ev)) return null;
+  const cands = S.evals.filter(x=>x.id!==ev.id && isDiag(x) && x.classeId===ev.classeId && x.grilleId===ev.grilleId && (x.date||"")<=(ev.date||"9999"));
+  cands.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  return cands[0] || null;
+}
 function noteEleve(ev, g, e){ return noteOf(g, ev.notes[e.id], neOf(ev,e)); }
 
 /* ---------- navigation ---------- */
@@ -781,13 +837,13 @@ function viewEvalHome(){
   const today = new Date().toISOString().slice(0,10);
   const canStart = S.grilles.length && S.classes.length;
   const evCard = ev=>{
-    const g = byId(S.grilles, ev.grilleId), c = byId(S.classes, ev.classeId);
+    const g = vueGrille(ev, byId(S.grilles, ev.grilleId)), c = byId(S.classes, ev.classeId);
     if(!g || !c) return `<div class="card row spread"><div><h3 style="margin:0">${esc(ev.titre)}</h3><div class="small muted">Grille ou classe supprimée</div></div><button class="btn sm danger" data-act="evDel" data-id="${ev.id}">Supprimer</button></div>`;
     const st = classStats(ev,g,c);
     return `<div class="card row spread">
       <div><h3 style="margin:0">${esc(ev.titre)}</h3>
-        <div class="small muted">${esc(c.nom)} · ${esc(g.apsa)} · ${new Date(ev.date).toLocaleDateString("fr-FR")}</div>
-        <div class="small" style="margin-top:4px">${st.complets}/${st.presents} élèves évalués · moyenne ${fmt(st.moy)}</div></div>
+        <div class="small muted">${esc(c.nom)} · ${esc(g.apsa)} · ${new Date(ev.date).toLocaleDateString("fr-FR")}${estCiblee(ev, byId(S.grilles, ev.grilleId)) ? ` · <b>ciblée :</b> ${esc(g.lignes.map(l=>l.element).join(", "))}` : ""}</div>
+        <div class="small" style="margin-top:4px">${isDiag(ev) ? `<span class="tag" style="background:#e3eef6;color:#1f5f8b">Diagnostique</span>${st.complets}/${st.presents} élèves positionnés · ${g.degres.map((d,k)=>st.repart[k]?`${st.repart[k]} ${esc(d.court)}`:"").filter(Boolean).join(" · ")||"—"}` : `${st.complets}/${st.presents} élèves évalués · moyenne ${fmt(st.moy)}${diagLie(ev)?` · <span class="tag">📈 progression disponible</span>`:""}`}</div></div>
       <div class="row"><button class="btn sm" data-act="evOpen" data-id="${ev.id}">Ouvrir</button><button class="btn sm danger" data-act="evDel" data-id="${ev.id}">Supprimer</button></div>
     </div>`;
   };
@@ -809,12 +865,25 @@ function viewEvalHome(){
         <div><label class="f">Titre</label><input type="text" id="evTitre" placeholder="ex. Lutte — évaluation finale"></div>
         <div><label class="f">Date</label><input type="text" id="evDate" value="${today}" placeholder="AAAA-MM-JJ"></div>
       </div>
+      <label class="f" style="margin-top:14px">Type d'évaluation</label>
+      <div class="seg" id="evType"><button type="button" class="on" data-t="somm">Sommative · note /20</button><button type="button" data-t="diag">Diagnostique · sans note</button></div>
+      <label class="f" style="margin-top:14px">Éléments à évaluer</label>
+      <p class="small muted" style="margin:0 0 6px">Décoche ceux que tu ne veux pas évaluer cette fois-ci (par exemple : seulement l'arbitrage). La note sera calculée sur les éléments cochés.</p>
+      <div class="chkzone" id="evLignesBox">${choixLignesHTML(premiereGrille())}</div>
       <div style="margin-top:12px"><button class="btn" data-act="evCreate">Commencer l'évaluation</button></div>`
       : `<div class="empty">Crée d'abord au moins une grille et une classe.</div>`}
     </div>
     ${S.evals.length ? `<h2 style="margin-top:26px">Évaluations</h2>${anneeChips()}${evals || `<div class="card empty">Aucune évaluation pour cette année.</div>`}` : ""}`;
 }
 
+function premiereGrille(){
+  for(const cy of CYCLE_ORDRE){ const gs = S.grilles.filter(g=>cycleOf(g)===cy).sort((a,b)=>nomGrille(a).localeCompare(nomGrille(b),"fr",{numeric:true})); if(gs.length) return gs[0]; }
+  return S.grilles[0];
+}
+document.addEventListener("change", ev=>{
+  if(ev.target.id!=="evGrille") return;
+  const box = $("#evLignesBox"); if(box) box.innerHTML = choixLignesHTML(byId(S.grilles, ev.target.value));
+});
 function classStats(ev,g,c){
   let sum=0,n=0,complets=0,presents=0;
   for(const e of c.eleves){
@@ -824,27 +893,120 @@ function classStats(ev,g,c){
     presents++;
     if(r.done===r.total){ complets++; sum+=r.note; n++; }
   }
-  return { moy: n? sum/n : null, complets, presents };
+  const repart = g.degres.map(()=>0);
+  if(isDiag(ev)) for(const e of c.eleves){ if(exclu(statutOf(ev,e))) continue; const p = posEleve(ev,g,e); if(p.k!=null) repart[p.k]++; }
+  return { moy: n? sum/n : null, complets, presents, repart };
 }
 
 function viewEval(){
   const ev = byId(S.evals, V.evalId);
-  const g = ev && byId(S.grilles, ev.grilleId), c = ev && byId(S.classes, ev.classeId);
+  const gFull = ev && byId(S.grilles, ev.grilleId), g = vueGrille(ev, gFull), c = ev && byId(S.classes, ev.classeId);
   if(!ev || !g || !c){ V.evalId=null; return viewEvalHome(); }
   if(!V.stuId || !c.eleves.some(e=>e.id===V.stuId)) V.stuId = c.eleves[0]?.id;
   const st = classStats(ev,g,c);
   const top = `<div class="row spread" style="margin-bottom:12px">
       <div class="row"><button class="btn ghost sm" data-act="evBack">←</button>
-        <div><h2 style="margin:0">${esc(ev.titre)}</h2><div class="small muted">${esc(c.nom)} · ${esc(etabLabel(c))} · ${esc(c.annee)} · ${esc(nomGrille(g))} · ${esc(cycleOf(g))}</div></div></div>
+        <div><h2 style="margin:0">${esc(ev.titre)}</h2><div class="small muted">${esc(c.nom)} · ${esc(etabLabel(c))} · ${esc(c.annee)} · ${esc(nomGrille(g))} · ${esc(cycleOf(g))}</div>
+          <button class="btn ${estCiblee(ev,gFull)?'':'ghost'} sm" style="margin-top:6px" data-act="evLignes">🎯 Éléments évalués : ${g.lignes.length}/${gFull.lignes.length}</button></div></div>
       <div class="row">
-        <div class="stats"><div class="stat"><b>${fmt(st.moy)}</b><span>Moyenne</span></div><div class="stat"><b>${st.complets}/${st.presents}</b><span>Évalués</span></div></div>
-        <div class="seg"><button class="${V.mode==='eleve'?'on':''}" data-act="mode" data-k="eleve">Par élève</button><button class="${V.mode==='tableau'?'on':''}" data-act="mode" data-k="tableau">Tableau</button></div>
-        <button class="btn sm" data-act="exportPronote">Export Pronote</button>
+        <div class="stats">${isDiag(ev)
+          ? `<div class="stat"><b style="font-size:16px">${g.degres.map((d,k)=>st.repart[k]?`<span class="dbadge d${k}" style="margin-right:3px">${st.repart[k]} ${esc(d.court)}</span>`:"").join("")||"–"}</b><span>Positionnement</span></div>`
+          : `<div class="stat"><b>${fmt(st.moy)}</b><span>Moyenne</span></div>`}<div class="stat"><b>${st.complets}/${st.presents}</b><span>Évalués</span></div></div>
+        <div class="seg"><button class="${V.mode==='eleve'?'on':''}" data-act="mode" data-k="eleve">Par élève</button><button class="${V.mode==='tableau'?'on':''}" data-act="mode" data-k="tableau">Tableau</button>${isDiag(ev)?`<button class="${V.mode==='bilan'?'on':''}" data-act="mode" data-k="bilan">Bilan & groupes</button>`:""}${diagLie(ev)?`<button class="${V.mode==='progres'?'on':''}" data-act="mode" data-k="progres">📈 Progression</button>`:""}</div>
+        ${isDiag(ev) ? "" : `<button class="btn sm" data-act="exportPronote">Export Pronote</button>`}
         <button class="btn sec sm" data-act="exportCSV">Export détaillé</button>
       </div>
     </div>`;
-  return top + (V.mode==="tableau" ? viewTableau(ev,g,c) : viewParEleve(ev,g,c));
+  if(V.mode==="bilan" && !isDiag(ev)) V.mode = "eleve";
+  if(V.mode==="progres" && !diagLie(ev)) V.mode = "eleve";
+  const typeBandeau = isDiag(ev) ? `<div class="warn" style="background:#e3eef6;border-color:#bcd3e6;color:#1f4f73;margin-bottom:12px">🔎 <b>Évaluation diagnostique</b> : pas de note. Chaque élève reçoit un positionnement (degré dominant, pondéré par l'importance des éléments). Le bilan propose des groupes de besoin.</div>` : "";
+  const corps = V.mode==="tableau" ? viewTableau(ev,g,c) : V.mode==="bilan" ? viewBilan(ev,g,c) : V.mode==="progres" ? viewProgres(ev,g,c) : viewParEleve(ev,g,c);
+  return top + typeBandeau + corps;
 }
+
+function elevesPositionnes(ev,g,c,ligneId){
+  /* ligneId : un élément précis, ou "" pour le positionnement global */
+  const res = [], autres = [];
+  for(const e of c.eleves){
+    const st = statutOf(ev,e);
+    if(exclu(st)){ autres.push({e, why:STATUTS[st].label}); continue; }
+    let k = null;
+    if(ligneId){ const ne = neOf(ev,e)||{}; if(!ne[ligneId]){ const d = (ev.notes[e.id]||{})[ligneId]; if(d!=null && g.degres[d]) k = d; } }
+    else k = posEleve(ev,g,e).k;
+    if(k==null) autres.push({e, why:"non positionné"}); else res.push({e,k});
+  }
+  return {res, autres};
+}
+function faireGroupes(items, n, mode){
+  const tri = [...items].sort((a,b)=>a.k-b.k || a.e.nom.localeCompare(b.e.nom,"fr"));
+  if(mode==="degre"){ const m = {}; tri.forEach(it=>(m[it.k] ||= []).push(it)); return Object.keys(m).sort().map(k=>m[k]); }
+  n = Math.max(1, Math.min(n, tri.length||1));
+  const gs = Array.from({length:n}, ()=>[]);
+  if(mode==="homo"){
+    /* groupes successifs de taille équilibrée, du degré le plus bas au plus haut */
+    let i = 0; for(let gI=0; gI<n; gI++){ const taille = Math.floor(tri.length/n) + (gI < tri.length%n ? 1 : 0); for(let j=0;j<taille;j++) gs[gI].push(tri[i++]); }
+  } else {
+    /* hétérogènes : distribution en serpentin pour mélanger les niveaux */
+    tri.forEach((it,i)=>{ const tour = Math.floor(i/n), pos = i%n; gs[tour%2 ? n-1-pos : pos].push(it); });
+  }
+  return gs;
+}
+function viewBilan(ev,g,c){
+  const blocs = g.lignes.map(l=>{
+    const {res, autres} = elevesPositionnes(ev,g,c,l.id);
+    const tot = res.length || 1;
+    const counts = g.degres.map((d,k)=>res.filter(x=>x.k===k));
+    return `<div class="crit">
+      <div class="ct"><b>${esc(l.element)}</b><span class="small muted">${res.length} positionné${res.length>1?"s":""}${autres.length?` · ${autres.length} sans degré`:""}</span></div>
+      <div class="distbar">${counts.map((arr,k)=>arr.length?`<div class="d${k}" style="width:${arr.length/tot*100}%">${arr.length}</div>`:"").join("")}</div>
+      <div class="grid4" style="margin-top:8px">${counts.map((arr,k)=>`<div class="small"><b class="dtxt${k}">${esc(g.degres[k].label)} (${arr.length})</b><div class="muted">${arr.map(x=>esc(x.e.nom)).join(", ")||"—"}</div></div>`).join("")}</div>
+    </div>`;
+  }).join("");
+  const G = V.grp || (V.grp = { ligne:"", n:4, mode:"homo" });
+  const {res, autres} = elevesPositionnes(ev,g,c,G.ligne);
+  const groupes = res.length ? faireGroupes(res, G.n, G.mode) : [];
+  const nomG = i => G.mode==="degre" ? g.degres[groupes[i][0].k].label : `Groupe ${i+1}`;
+  V.grpTexte = groupes.map((gr,i)=>`${nomG(i)} : ${gr.map(x=>x.e.nom).join(", ")}`).join("\n");
+  return `<h3 style="margin:4px 0 10px">Bilan de la classe par élément</h3>${blocs}
+    <div class="card" style="margin-top:18px">
+      <h3>Groupes de besoin</h3>
+      <div class="grid2">
+        <div><label class="f">À partir de</label><select data-grp="ligne"><option value="">Positionnement global</option>${g.lignes.map(l=>`<option value="${l.id}" ${G.ligne===l.id?"selected":""}>${esc(l.element)}</option>`).join("")}</select></div>
+        <div><label class="f">Type de groupes</label><select data-grp="mode">
+          <option value="homo" ${G.mode==="homo"?"selected":""}>Homogènes (niveaux proches)</option>
+          <option value="hetero" ${G.mode==="hetero"?"selected":""}>Hétérogènes (niveaux mélangés)</option>
+          <option value="degre" ${G.mode==="degre"?"selected":""}>Un groupe par degré</option></select></div>
+      </div>
+      ${G.mode!=="degre" ? `<label class="f">Nombre de groupes</label><div class="weight" style="display:inline-flex"><button class="icon" data-act="grpN" data-k="-1">−</button><b style="min-width:40px;text-align:center">${G.n}</b><button class="icon" data-act="grpN" data-k="1">+</button></div>` : ""}
+      <div class="grpgrid" style="margin-top:14px">${groupes.map((gr,i)=>`<div class="grp"><div class="row spread"><b>${esc(nomG(i))}</b><span class="small muted">${gr.length} élève${gr.length>1?"s":""}</span></div>
+        ${gr.map(x=>`<div class="row" style="gap:8px;margin-top:6px">${dBadge(g,x.k)}<span>${esc(x.e.nom)}</span></div>`).join("")}</div>`).join("") || `<div class="empty">Aucun élève positionné pour l'instant.</div>`}</div>
+      ${autres.length ? `<p class="small muted">Hors groupes : ${autres.map(a=>`${esc(a.e.nom)} (${a.why})`).join(", ")}.</p>` : ""}
+      ${groupes.length ? `<button class="btn sec sm" data-act="grpCopy">Copier les groupes</button>` : ""}
+    </div>`;
+}
+function viewProgres(ev,g,c){
+  const dl = diagLie(ev);
+  const fleche = (a,b) => a==null||b==null ? "" : b>a ? `<span class="prog up">▲</span>` : b<a ? `<span class="prog down">▼</span>` : `<span class="prog eq">=</span>`;
+  const head = `<tr><th>Élève</th>${g.lignes.map(l=>`<th>${esc(l.element)}</th>`).join("")}<th>Positionnement</th><th>Note /20</th></tr>`;
+  const rows = c.eleves.map(e=>{
+    const dn = dl.notes[e.id]||{}, fn = ev.notes[e.id]||{};
+    const st = statutOf(ev,e);
+    const cell = l => { const a = dn[l.id], b = fn[l.id]; if(a==null && b==null) return `<span class="muted">–</span>`;
+      return `${a!=null?dBadge(g,a):'<span class="muted">?</span>'} → ${b!=null?dBadge(g,b):'<span class="muted">?</span>'} ${fleche(a,b)}`; };
+    const pa = positionOf(g, dn, null).k, pb = exclu(st) ? null : posEleve(ev,g,e).k;
+    const r = noteEleve(ev,g,e);
+    return `<tr><td>${esc(e.nom)}</td>${g.lignes.map(l=>`<td>${cell(l)}</td>`).join("")}<td>${dBadge(g,pa)} → ${pb==null?`<span class="muted">${exclu(st)?STATUTS[st].court:"?"}</span>`:dBadge(g,pb)} ${fleche(pa,pb)}</td><td class="nbadge">${exclu(st)?STATUTS[st].court:(r.done?fmt(r.note):"–")}</td></tr>`;
+  }).join("");
+  let up=0, eq=0, down=0;
+  c.eleves.forEach(e=>{ const pa = positionOf(g, dl.notes[e.id]||{}, null).k, pb = posEleve(ev,g,e).k; if(pa==null||pb==null||exclu(statutOf(ev,e))) return; if(pb>pa) up++; else if(pb<pa) down++; else eq++; });
+  return `<div class="card"><b>Comparaison avec le diagnostic « ${esc(dl.titre)} »</b> du ${new Date(dl.date).toLocaleDateString("fr-FR")}.
+      <div class="small" style="margin-top:6px">Positionnement global : <span class="prog up">▲ ${up} en progrès</span> · <span class="prog eq">= ${eq} stables</span> · <span class="prog down">▼ ${down} en baisse</span></div></div>
+    <div class="tblwrap"><table class="t"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+}
+document.addEventListener("change", ev=>{
+  const k = ev.target.dataset && ev.target.dataset.grp; if(!k) return;
+  V.grp[k] = ev.target.value; render();
+});
 
 function statutBtns(st){
   return `<div class="seg statseg">${Object.entries(STATUTS).map(([k,v])=>`<button class="${st===k?'on':''}" data-act="statut" data-k="${k}">${v.label}</button>`).join("")}</div>`;
@@ -854,7 +1016,7 @@ function viewParEleve(ev,g,c){
     const st = statutOf(ev,e);
     const r = noteEleve(ev,g,e);
     const cls = exclu(st) ? "abs" : (r.done===0 ? "" : (r.done===r.total ? "full":"part"));
-    const badge = exclu(st) ? STATUTS[st].court : (r.done ? fmt(r.note) : (st==="part" ? "Disp. part." : ""));
+    const badge = exclu(st) ? STATUTS[st].court : isDiag(ev) ? (r.done ? dBadge(g, posEleve(ev,g,e).k) : "") : (r.done ? fmt(r.note) : (st==="part" ? "Disp. part." : ""));
     return `<button class="${e.id===V.stuId?'on':''}" data-act="stu" data-id="${e.id}"><span class="dot ${cls}"></span><span class="nm">${esc(e.nom)}</span><span class="nbadge">${badge}</span></button>`;
   }).join("");
   const e = byId(c.eleves, V.stuId);
@@ -868,23 +1030,26 @@ function viewParEleve(ev,g,c){
   const info = dc && !ev.statuts?.[e.id]
     ? `<div class="warn" style="margin-bottom:12px">🩺 Dispense ${dc.type==="partielle"?"partielle":"totale"} enregistrée dans la classe${dc.du||dc.au?` (${dc.du?"du "+frDate(dc.du):""}${dc.au?" au "+frDate(dc.au):""})`:""}. Tu peux changer le statut ci-dessous pour cette évaluation.</div>` : "";
   const partInfo = st==="part" ? `<div class="warn" style="margin-bottom:12px">Dispense partielle : touche « Non évaluable » sur les éléments que l'élève ne peut pas réaliser. Ils sont retirés de la note et les importances des autres éléments sont recalculées.</div>` : "";
+  const dl = diagLie(ev), dNotes = dl ? (dl.notes[e.id]||{}) : null;
   const crits = g.lignes.map(l=>{
     const isNE = st==="part" && ne[l.id];
+    const dk = dNotes ? dNotes[l.id] : null;
     const dis = off || isNE;
     return `<div class="crit" ${isNE?'style="background:#f3f2ee"':''}>
-      <div class="ct"><b>${esc(l.element||"Élément")}</b>
+      <div class="ct"><b>${esc(l.element||"Élément")}${dk!=null && g.degres[dk] ? ` <span class="small muted" style="font-weight:600">· diagnostic : ${dBadge(g,dk)}</span>` : ""}</b>
         <span class="row" style="gap:6px">${st==="part"?`<button class="btn sm ${isNE?'':'ghost'}" data-act="ne" data-l="${l.id}">${isNE?"Non évaluable ✓":"Non évaluable"}</button>`:""}<span class="pill">${isNE?"NE":Math.round(share(g,l))+" %"}</span></span></div>
       <div class="opts">${g.degres.map((d,k)=>`<button class="opt o${k} ${notes[l.id]===k&&!isNE?'sel':''}" data-act="pick" data-l="${l.id}" data-k="${k}" ${dis?"disabled style='opacity:.35'":""}>
           <span class="ol">${esc(d.label)}</span><span class="od">${esc(l.desc[k]||"")}</span></button>`).join("")}</div>
     </div>`;
   }).join("");
-  const big = off ? STATUTS[st].label : (r.total ? fmt(r.note) : "NE");
+  const pos = isDiag(ev) ? posEleve(ev,g,e) : null;
+  const big = off ? STATUTS[st].label : !r.total ? "NE" : isDiag(ev) ? (pos.k==null ? `<span class="muted" style="font-size:20px">À positionner</span>` : `<span class="dbadge d${pos.k} big">${esc(g.degres[pos.k].label)}</span>`) : fmt(r.note);
   return `<div class="evalwrap">
     <div class="elist">${list}</div>
     <div class="${V.compact?'compact':''}">
       <div class="stu">
         <div><div class="name">${esc(e.nom)}</div><div class="small muted">${idx+1} / ${c.eleves.length}${off?"":` · ${r.done}/${r.total} éléments renseignés`}</div></div>
-        <div class="bignote">${big}${!off && r.total?`<small> /20</small>`:""}${!off && r.done && r.done<r.total?`<div class="small muted" style="font-weight:600;font-size:12px;text-align:right">note provisoire</div>`:""}</div>
+        <div class="bignote">${big}${!off && r.total && !isDiag(ev)?`<small> /20</small>`:""}${!off && r.done && r.done<r.total?`<div class="small muted" style="font-weight:600;font-size:12px;text-align:right">${isDiag(ev)?"positionnement provisoire":"note provisoire"}</div>`:""}</div>
       </div>
       <div class="row" style="margin-bottom:12px">${statutBtns(st)}</div>
       ${info}${partInfo}
@@ -900,7 +1065,7 @@ function viewParEleve(ev,g,c){
 }
 
 function viewTableau(ev,g,c){
-  const head = `<tr><th>Élève</th><th style="min-width:180px">Statut</th>${g.lignes.map(l=>`<th>${esc(l.element)}<div class="small muted">${Math.round(share(g,l))} %</div></th>`).join("")}<th style="min-width:80px">Note /20</th></tr>`;
+  const head = `<tr><th>Élève</th><th style="min-width:180px">Statut</th>${g.lignes.map(l=>`<th>${esc(l.element)}<div class="small muted">${Math.round(share(g,l))} %</div></th>`).join("")}<th style="min-width:80px">${isDiag(ev)?"Positionnement":"Note /20"}</th></tr>`;
   const rows = c.eleves.map(e=>{
     const st = statutOf(ev,e), off = exclu(st), ne = neOf(ev,e)||{};
     const notes = ev.notes[e.id]||{};
@@ -912,7 +1077,7 @@ function viewTableau(ev,g,c){
       if(ne[l.id]) return `<div class="mini">${neBtn}</div>`;
       return `<div class="mini">${g.degres.map((d,k)=>`<button class="m${k} ${notes[l.id]===k?'sel':''}" title="${esc(d.label)}" data-act="pickT" data-e="${e.id}" data-l="${l.id}" data-k="${k}">${esc(d.court||k+1)}</button>`).join("")}${neBtn}</div>`;
     };
-    const note = off ? STATUTS[st].court : (r.total ? fmt(r.note) : "NE");
+    const note = off ? STATUTS[st].court : !r.total ? "NE" : isDiag(ev) ? (r.done ? dBadge(g, posEleve(ev,g,e).k) : "–") : fmt(r.note);
     return `<tr><td>${esc(e.nom)}</td><td>${sel}</td>${g.lignes.map(l=>`<td>${cell(l)}</td>`).join("")}
       <td class="nbadge" style="font-size:16px">${note}${!off && r.done && r.done<r.total?"<span class='muted small'>*</span>":""}</td></tr>`;
   }).join("");
@@ -1007,7 +1172,8 @@ document.addEventListener("click", async ev=>{
 function csvCell(v){ v=String(v??""); return /[;"\n]/.test(v) ? `"${v.replace(/"/g,'""')}"` : v; }
 /* ---------- Export Pronote : nom + note /20, codes Pronote (A, N, Z, D) ---------- */
 async function exportPronote(){
-  const ev = byId(S.evals, V.evalId), g = byId(S.grilles, ev.grilleId), c = byId(S.classes, ev.classeId);
+  if(isDiag(byId(S.evals, V.evalId))){ toast("Une évaluation diagnostique n'a pas de note à exporter"); return; }
+  const ev = byId(S.evals, V.evalId), g = vueGrille(ev, byId(S.grilles, ev.grilleId)), c = byId(S.classes, ev.classeId);
   let absCode = "A"; try{ absCode = localStorage.getItem(KEY+".absPronote") || "A"; }catch(e){}
   const eleves = [...c.eleves].sort((x,y)=>x.nom.localeCompare(y.nom,"fr",{sensitivity:"base"}));
   const incomplets = eleves.filter(e=>{ const st=statutOf(ev,e); if(exclu(st)) return false; const r=noteEleve(ev,g,e); return r.total && r.done<r.total; });
@@ -1046,14 +1212,15 @@ async function exportPronote(){
 }
 
 function exportCSV(){
-  const ev = byId(S.evals, V.evalId), g = byId(S.grilles, ev.grilleId), c = byId(S.classes, ev.classeId);
-  const head = ["Élève", ...g.lignes.map(l=>`${l.element} (${Math.round(share(g,l))} %)`), "Note /20"];
+  const ev = byId(S.evals, V.evalId), g = vueGrille(ev, byId(S.grilles, ev.grilleId)), c = byId(S.classes, ev.classeId);
+  const head = ["Élève", ...g.lignes.map(l=>`${l.element} (${Math.round(share(g,l))} %)`), isDiag(ev) ? "Positionnement" : "Note /20"];
   const lines = [head.map(csvCell).join(";")];
   for(const e of c.eleves){
     const st = statutOf(ev,e);
     if(exclu(st)){ lines.push([e.nom, ...g.lignes.map(()=>""), st==="abs"?"Abs":"D"].map(csvCell).join(";")); continue; }
     const n = ev.notes[e.id]||{}, ne = neOf(ev,e)||{}; const r = noteEleve(ev,g,e);
-    const val = r.total ? (r.note==null?"":(Math.round(r.note*10)/10).toString().replace(".",",")) : "D";
+    const pk = isDiag(ev) ? posEleve(ev,g,e).k : null;
+    const val = !r.total ? "D" : isDiag(ev) ? (pk==null ? "" : (g.degres[pk].court||g.degres[pk].label)) : (r.note==null?"":(Math.round(r.note*10)/10).toString().replace(".",","));
     lines.push([e.nom, ...g.lignes.map(l=> ne[l.id] ? "NE" : (n[l.id]!=null ? (g.degres[n[l.id]].court||g.degres[n[l.id]].label) : "")), val].map(csvCell).join(";"));
   }
   const name = `${ev.titre} - ${c.nom}`.replace(/[\\/:*?"<>|]/g,"-") + ".csv";
@@ -1173,12 +1340,29 @@ document.addEventListener("click", async ev=>{
     case "evCreate": {
       const gr = byId(S.grilles,$("#evGrille").value), cl = byId(S.classes,$("#evClasse").value);
       const date = /^\d{4}-\d{2}-\d{2}$/.test($("#evDate").value.trim()) ? $("#evDate").value.trim() : new Date().toISOString().slice(0,10);
-      const e = { id:uid(), grilleId:gr.id, classeId:cl.id, titre: $("#evTitre").value.trim() || `${gr.apsa} — ${cl.nom}`, date, notes:{}, statuts:{}, ne:{} };
+      const coches = [...document.querySelectorAll("#evLignesBox input:checked")].map(i=>i.value);
+      if(!coches.length){ toast("Coche au moins un élément à évaluer"); return; }
+      const toutes = coches.length===gr.lignes.length;
+      const cible = toutes ? "" : " — " + gr.lignes.filter(l=>coches.includes(l.id)).map(l=>l.element).join(", ");
+      const diag = $("#evType .on")?.dataset.t==="diag";
+      const e = { id:uid(), grilleId:gr.id, classeId:cl.id, titre: $("#evTitre").value.trim() || `${gr.apsa}${diag?" — diagnostic":""}${cible} — ${cl.nom}`, date, notes:{}, statuts:{}, ne:{}, lignes: toutes ? null : coches, type: diag ? "diag" : "somm" };
       S.evals.push(e); V.evalId = e.id; V.stuId = null; break; }
     case "evOpen": V.evalId = id; V.stuId = null; break;
+    case "evLignes": {
+      const evv = byId(S.evals,V.evalId), gr = byId(S.grilles, evv.grilleId);
+      const res = await modal(`<h3 style="margin-top:0">Éléments évalués</h3>
+        <p class="small muted" style="margin-top:0">La note est calculée uniquement sur les éléments cochés. Les degrés déjà saisis sur un élément décoché sont gardés : tu les retrouves si tu le recoches.</p>
+        <div class="chkzone">${choixLignesHTML(gr, evv.lignes)}</div>
+        <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" data-m="no">Annuler</button><button class="btn" data-m="ok">Valider</button></div>`,
+        null, root=>({ ids:[...root.querySelectorAll("input:checked")].map(i=>i.value) }));
+      if(!res || res==="no") return;
+      if(!res.ids.length){ toast("Coche au moins un élément"); return; }
+      evv.lignes = res.ids.length===gr.lignes.length ? null : res.ids; break; }
     case "evBack": V.evalId = null; break;
     case "evDel": { if(!(await askConfirm("Supprimer cette évaluation et toutes ses notes ?"))) return; S.evals = S.evals.filter(e=>e.id!==id); break; }
     case "mode": V.mode = btn.dataset.k; break;
+    case "grpN": V.grp.n = Math.max(2, Math.min(12, V.grp.n + (+btn.dataset.k))); render(); return;
+    case "grpCopy": try{ await navigator.clipboard.writeText(V.grpTexte||""); toast("Groupes copiés"); }catch(e){ await modal(`<h3>Groupes</h3><textarea readonly id="cpTxt">${esc(V.grpTexte||"")}</textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn sec" id="cpBtn">Copier</button><button class="btn" data-m="ok">Fermer</button></div>`); } return;
     case "compact": V.compact = !V.compact; break;
     case "stu": V.stuId = id; window.scrollTo({top:0}); break;
     case "prev": case "next": {
